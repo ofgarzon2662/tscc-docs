@@ -1,18 +1,36 @@
 ---
-title: Common Slurm commands
+title: "Common Slurm commands"
 slug: /jobs/slurm
 ---
 
-## Job commands
+<span id="narrow-wysiwyg-8" />
 
-| Task | Command |
-| --- | --- |
-| Submit a batch script | `sbatch jobscript` |
-| List your jobs | `squeue -u "$USER"` |
-| Inspect a job | `scontrol show job JOB_ID` |
-| Review partitions and nodes | `sinfo` |
-| Review account associations | `sacctmgr show assoc user="$USER"` |
+## Common Commands in Slurm
 
-For usage reporting and accounting commands, consult the current reference.
+<p>Below you can see a table with a handful useful commands that are often used to check the status of submitted jobs:</p>
 
-[SDSC Slurm command and usage reference](https://www.sdsc.edu/systems/tscc/user_guide.html#narrow-wysiwyg-8)
+<div className="table-scroll" role="region" aria-label={"Common Commands in Slurm"} tabIndex={0}><table><caption>Common Commands in Slurm</caption><tbody><tr><th scope={"col"}> <p><strong>Action</strong></p> </th><th scope={"col"}> <p><strong>Slurm command</strong></p> </th></tr><tr><td> <p>Interactive Job submission</p> </td><td> <p><code>{"srun"}</code></p> </td></tr><tr><td> <p>Batch Job submission</p> </td><td> <p><code>{"sbatch jobscript"}</code></p> </td></tr><tr><td> <p>List user jobs and their nodes</p> </td><td> <p><code>{"squeue –u $USER"}</code></p> </td></tr><tr><td> <p>Job deletion</p> </td><td> <p><code>{"scancel <job-id>"}</code></p> </td></tr><tr><td> <p>Job status check</p> </td><td> <p><code>{"scontrol show job <job-id>"}</code></p> </td></tr><tr><td> <p>Node availability check</p> </td><td> <p><code>{"sinfo"}</code></p> </td></tr><tr><td> <p>Allocation availability check</p> </td><td> <p><code>{"sacctmgr"}</code></p> </td></tr></tbody></table></div>
+
+<br />
+
+### TSCC Usage Monitoring with SLURM
+
+<p>TSCC employs SBATCH and SLURM. Therefore, it's crucial to understand how to monitor usage. Here are the new commands to use on TSCC:</p>
+
+<ol><li><strong>Account Balances</strong>: On TSCC (SLURM):</li></ol>
+
+<p><code>{"$ sreport user top usage User=<user_name>"}</code></p>
+
+<p>Please note that SLURM relies on a combination of sacctmgr and sreport for comprehensive usage details.</p>
+
+<ol start={2}><li><strong>Activity Summary</strong>:</li></ol>
+
+<p><code>{"$ sacct -u <user_name> --starttime=YYYY-MM-DD --endtime=YYYY-MM-DD"}</code></p>
+
+<p>For group-level summaries on TSCC:</p>
+
+<p><code>{"sreport cluster AccountUtilizationByUser start=YYYY-MM-DD end=YYYY-MM-DD format=Account,User,TotalCPU"}</code></p>
+
+<p>(Note: Adjust the YYYY-MM-DD placeholders with the desired date range. This command will display account utilization by users within the specified period. Filter the output to view specific group or account details.)</p>
+
+[Source on the SDSC website](https://www.sdsc.edu/systems/tscc/user_guide.html)

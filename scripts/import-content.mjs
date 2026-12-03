@@ -24,10 +24,10 @@ const pageDetails = {
 
 export const imageDescriptions = {
   "TSCC_Hardware-Specs1.png": "Diagram of the TSCC login nodes, Condo and Hotel clusters, network switches, and shared storage. The hardware section describes the topology.",
-  "TSCC_Putty1.png": "PuTTY configuration window with the SSH settings category selected.",
+  "TSCC_Putty1.png": "In PuTTY, select the saved TSCC session, choose Load, and then open the SSH settings category.",
   "TSCC_Putty2.png": "PuTTY SSH settings showing the connection sharing option.",
   "TSCC_Putty3.png": "PuTTY Session screen for saving the updated connection settings.",
-  "TSCC_Partition.png": "Diagram of available TSCC partitions and their relation to Condo and Hotel allocations.",
+  "TSCC_Partition.png": "Sample scontrol show partition output for Hotel, showing its allowed QOS, seven-day time limit, node counts, and billing weights.",
   "TSCC_CLIENT_12.png": "Example output of the TSCC account usage client.",
   "tscc_client_21.png": "Example TSCC client report showing account allocation and usage.",
   "tscc_client_32.png": "Example TSCC client report for a selected reporting period.",
@@ -55,6 +55,7 @@ const allowed = new Set([
   "sup", "table", "tbody", "td", "tfoot", "th", "thead", "tr", "u", "ul",
 ]);
 const voidTags = new Set(["br", "col", "hr"]);
+const structural = new Set(["table", "thead", "tbody", "tfoot", "tr", "colgroup", "ul", "ol", "dl"]);
 const drop = new Set([
   "audio", "embed", "iframe", "input", "link", "meta", "noscript", "object", "script", "select",
   "style", "svg", "template", "textarea", "video",
@@ -64,8 +65,61 @@ const escapeText = value => value.replace(/[&<>{}]/g, c => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", "{": "&#123;", "}": "&#125;",
 })[c]);
 const textOf = node => node?.type === "text" ? node.data : (node?.children ?? []).map(textOf).join("");
+const childrenOf = node => (node.children ?? []).filter(child =>
+  !structural.has(node.name) || child.type !== "text" || child.data.trim(),
+);
 const textWithBreaks = node => node?.name === "br" ? "\n"
   : node?.type === "text" ? node.data : (node?.children ?? []).map(textWithBreaks).join("");
+
+function codeExample(node) {
+  if (node.type === "text") return node.data.replace(/[\t\r\n ]+/g, " ");
+  if (node.name === "br") return "\n";
+  const content = (node.children ?? []).map(codeExample).join("");
+  return node.name === "p" || node.name === "div" ? `${content}\n` : content;
+}
+
+function descendants(node, tag) {
+  return (node.children ?? []).flatMap(child => [
+    ...(child.name === tag ? [child] : []),
+    ...descendants(child, tag),
+  ]);
+}
+
+function renderTable(node, state) {
+  const caption = (node.children ?? []).find(child => child.name === "caption");
+  const label = textOf(caption).trim();
+  const rows = (node.children ?? []).flatMap(child =>
+    ["thead", "tbody", "tfoot"].includes(child.name) ? (child.children ?? []).filter(row => row.name === "tr")
+      : child.name === "tr" ? [child] : [],
+  );
+  const cells = (rows[0]?.children ?? []).filter(child => ["td", "th"].includes(child.name));
+  if (rows.length === 1 && cells.length === 1) {
+    const cell = cells[0];
+    if (descendants(cell, "table").length) {
+      state.layoutTables += 1;
+      const inner = cell.children.map(child => renderNode(child, state)).join("");
+      const header = label ? `<div className="table-caption">${escapeText(label)}</div>` : "";
+      return `<div>${header}${inner}</div>`;
+    }
+    if (descendants(cell, "code").length && !descendants(cell, "img").length) {
+      state.layoutTables += 1;
+      state.codeExamples += 1;
+      const code = codeExample(cell).replace(/\u00a0/g, " ").split("\n")
+        .map(line => line.trimEnd()).join("\n").trim();
+      const header = label ? `<figcaption>${escapeText(label)}</figcaption>` : "";
+      return `<figure className="code-example">${header}<pre tabIndex={0}><code>${jsxValue(code)}</code></pre></figure>`;
+    }
+  }
+
+  for (const cell of cells) {
+    cell.name = "th";
+    cell.attribs = {...cell.attribs, scope: cell.attribs?.scope ?? (Number(cell.attribs?.colspan) > 1 ? "colgroup" : "col")};
+  }
+  state.tables += 1;
+  const body = childrenOf(node).map(child => renderNode(child, state)).join("");
+  const name = label || `${state.title} table ${state.tables}`;
+  return `<div className="table-scroll" role="region" aria-label=${jsxValue(name)} tabIndex={0}><table${simpleAttributes(node, state)}>${body}</table></div>`;
+}
 
 function safeLink(href, from) {
   if (!href?.trim() || href.trim() === "#") return null;
@@ -123,11 +177,16 @@ function renderNode(node, state) {
     return `<img src={${variable}} alt=${jsxValue(imageDescriptions[name])} />`;
   }
   if (node.name === "pre") {
+    state.codeExamples += 1;
     return `<pre><code>${jsxValue(textWithBreaks(node))}</code></pre>`;
   }
-  if (node.name === "code") return `<code>${jsxValue(textWithBreaks(node))}</code>`;
+  if (node.name === "code" && !descendants(node, "img").length) {
+    return `<code>${jsxValue(textWithBreaks(node))}</code>`;
+  }
+  if (node.name === "table") return renderTable(node, state);
 
-  const body = (node.children ?? []).map(child => renderNode(child, state)).join("");
+  const body = childrenOf(node).map(child => renderNode(child, state)).join("");
+  if (node.name === "code") return body;
   if (!body.trim() && ["p", "a", "div", "span", "strong", "em", "b"].includes(node.name)
       && !node.attribs?.id) return "";
   if (node.name === "a") {
@@ -144,12 +203,6 @@ function renderNode(node, state) {
   if (!allowed.has(tag)) return body;
   const attrs = simpleAttributes(node, state);
   if (voidTags.has(tag)) return `<${tag}${attrs} />`;
-  if (tag === "table") {
-    state.tables += 1;
-    const caption = (node.children ?? []).find(n => n.name === "caption");
-    const label = textOf(caption).trim() || `${state.title} table ${state.tables}`;
-    return `<div className="table-scroll" role="region" aria-label=${jsxValue(label)} tabIndex={0}><table${attrs}>${body}</table></div>`;
-  }
   return `<${tag}${attrs}>${body}</${tag}>`;
 }
 
@@ -160,8 +213,9 @@ function flattenFlow(nodes) {
 
 function renderPage(id, chunks, source) {
   const [title, slug] = pageDetails[id];
-  const state = {title, source, images: new Map(), links: new Set(), ids: new Set(), tables: 0};
+  const state = {title, source, images: new Map(), links: new Set(), ids: new Set(), tables: 0, layoutTables: 0, codeExamples: 0};
   const blocks = [];
+  const headings = [];
   for (const {anchor, nodes} of chunks) {
     if (anchor) {
       state.ids.add(anchor);
@@ -171,8 +225,11 @@ function renderPage(id, chunks, source) {
       const heading = /^h([2-6])$/.exec(node.name ?? "");
       if (heading && !node.attribs?.id) {
         const label = escapeText(textOf(node).replace(/\s+/g, " ").trim());
+        const sourceLevel = Number(heading[1]);
+        while (headings.length && headings.at(-1) >= sourceLevel) headings.pop();
         if (label && label.toLowerCase() !== title.toLowerCase()) {
-          blocks.push(`${"#".repeat(Number(heading[1]))} ${label}`);
+          headings.push(sourceLevel);
+          blocks.push(`${"#".repeat(headings.length + 1)} ${label}`);
         }
       } else {
         const rendered = renderNode(node, state).trim();
@@ -190,6 +247,8 @@ function renderPage(id, chunks, source) {
     slug,
     mdx: [header, ...imports, ...blocks, sourceLink].join("\n\n") + "\n",
     tables: state.tables,
+    layoutTables: state.layoutTables,
+    codeExamples: state.codeExamples,
     images: [...state.images.keys()],
     links: [...state.links],
   };

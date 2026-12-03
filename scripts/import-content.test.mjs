@@ -48,3 +48,18 @@ test("stops the import when a source image or section needs review", () => {
   sources.guide = sources.guide.replace('id="narrow-wysiwyg-3"', "");
   assert.throws(() => convertSources(sources), /Expected 10 guide sections/);
 });
+
+test("keeps images inside source code tags and gives tables and code usable markup", () => {
+  const fixture = sourceFixture(`<p><code><img src="/_files/images/tscc_client_21.png"></code></p>
+    <table><caption>Rates</caption><tbody>
+      <tr><td>Service</td><td>Rate</td></tr><tr><td>CPU</td><td>Example</td></tr>
+    </tbody></table>
+    <table><caption>Shell example</caption><tr><td><p><code>first</code></p><p><code>second</code></p></td></tr></table>`);
+  const page = convertSources(fixture).system;
+  assert.deepEqual(page.images, ["tscc_client_21.png"]);
+  assert.equal(page.tables, 1);
+  assert.equal(page.layoutTables, 1);
+  assert.equal(page.codeExamples, 1);
+  assert.match(page.mdx, /<th scope=\{"col"\}>Service<\/th>/);
+  assert.match(page.mdx, /<figcaption>Shell example<\/figcaption><pre tabIndex=\{0\}><code>\{"first\\nsecond"\}/);
+});

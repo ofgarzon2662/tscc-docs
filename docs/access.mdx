@@ -1,15 +1,106 @@
 ---
-title: System access
+title: "System access"
 slug: /access
 ---
 
-## Request access
+import Link from "@docusaurus/Link";
 
-Choose a [Condo](./condo.mdx) or [Hotel](./hotel.mdx) allocation. If your group is new to TSCC, see SDSC’s trial eligibility and contact instructions. Projects that handle controlled data have a separate [NIST 800-171 onboarding process](./nist-800-171.mdx).
+import tsccImage0 from "@site/static/img/tscc/TSCC_Putty1.png";
 
-## Sign in
+import tsccImage1 from "@site/static/img/tscc/TSCC_Putty2.png";
 
-General TSCC users connect to `login.tscc.sdsc.edu` with their assigned username and university credentials, then complete Duo authentication. Use the login nodes to prepare and submit work. Run compute-intensive tasks through [Slurm](./submit-jobs.mdx).
+import tsccImage2 from "@site/static/img/tscc/TSCC_Putty3.png";
 
-- [SDSC account, sign-in, and SSH guidance](https://www.sdsc.edu/systems/tscc/user_guide.html#narrow-wysiwyg-3)
-- [General TSCC Acceptable Use Policy (PDF)](https://www.sdsc.edu/_files/docs/TSCC-Acceptable-Use-Policy.pdf)
+<span id="narrow-wysiwyg-3" />
+
+## Acceptable Use Policy
+
+<p>All users of the Triton Shared Computing Cluster and associated resources must agree<br />to comply with the <a href={"https://www.sdsc.edu/_files/docs/TSCC-Acceptable-Use-Policy.pdf"}>Acceptable Use Policy</a>.</p>
+
+## Acceptable Use Policy for CUI/CAD / NIST 800-171–Compliant Operations:
+
+<p>In addition to the General TSCC AUP, users who process, store, or transmit <strong>Controlled Unclassified Information (CUI/CAD)</strong> on TSCC resources designated as <strong>NIST SP 800-171 compliant</strong> must agree to and comply with the <strong>CUI/CAD / NIST AUP</strong>.</p>
+
+<p>This policy defines the additional responsibilities, security requirements, and required user behaviors for operating within TSCC’s NIST-compliant environment.</p>
+
+<p>Users must explicitly acknowledge and sign the CUI/CAD / NIST AUP prior to being granted access to these restricted resources.</p>
+
+<p>Please refer to the <a href={"https://www.sdsc.edu/_files/docs/SDSC_TSCC_NIST_AUP.pdf"}><strong>CUI/CAD / NIST Acceptable Use Policy (AUP)</strong></a> document for full details.</p>
+
+<br />
+
+## Getting a trial account:
+
+<p>If you are part of a research group that doesn’t have an allocation yet on TSCC, and never has, and you want to use TSCC resources to run preliminary tests, you can apply for a free trial account. For a free trial, email <a href={"mailto:tscc-support@ucsd.edu"}> tscc-support@ucsd.edu</a> and provide your:</p>
+
+<ul><li>Name </li><li>Contact Information </li><li>Department </li><li>Academic Institution or Industry </li><li>Affiliation (grad student, post-doc, faculty, etc.) </li><li>Brief description of your research and any software applications you plan to use</li></ul>
+
+<p>Trial accounts are 250 core-hours valid for 90 days.</p>
+
+<p><strong>Note: Users that will be managing NIST Compliant data will not be able to get a trial account.</strong></p>
+
+## Joining the Condo Program
+
+<p>Under the TSCC condo program, researchers use equipment purchase funds to buy compute (CPU or GPU) nodes that will be operated as part of the cluster. Participating researchers may then have dedicated use of their purchased nodes, or they may run larger computing jobs by sharing idle nodes owned by other researchers. The main benefit is access to a much larger cluster than would typically be available to a single lab. For details on joining the Condo Program, please visit: <Link to={"/condo/"}> Condo Program Details</Link>.  </p>
+
+## Joining the Hotel Program
+
+<p>Hotel computing provides flexibility to purchase time on compute resources without the necessity to buy a node. This pay–as–you–go model is convenient for researchers with temporary or bursty compute needs. For details on joining the Hotel Program, please visit: Hotel Program Details</p>
+
+## Logging In for general use
+
+<p>TSCC supports command line authentication using your UCSD AD password. To login to the TSCC, use the following hostname:  </p>
+
+<p><code>{"  login.tscc.sdsc.edu\n\t\t\t\t"}</code></p>
+
+<p>Following are examples of Secure Shell (ssh) commands that may be used to login to the TSCC:  </p>
+
+<p><code>{"  $ ssh <your_username>@\n\t\t\t\t\t\t\t\t\t\tlogin.tscc.sdsc.edu\n\t\t\t\t\t \n\n$ ssh -l <your_username> login.tscc.sdsc.edu   \n\t\t\t\t"}</code></p>
+
+<p>Then, type your AD password.  </p>
+
+<p>You will be prompted for DUO 2-Step authentication. You’ll be shown these options:</p>
+
+<ol><li>Enter a passcode or select one of the following options: <ol><li>Duo Push to XXX-XXX-1234</li><li>SMS passcodes to XXX-XXX-1234</li></ol> </li><li>If you type 1 and then hit enter, a DUO access request will be sent to the device you set up for DUO access. Approve this request to finish the logging in process.  </li><li>I f you type 2 and then hit enter, an SMS passcode will be sent to the device you set up for DUO access. Type this code in the terminal, and you should be good to go.  </li></ol>
+
+<p>For Windows Users, you can follow the exact same instructions using either PowerShell, Windows Subsystems for Linux (WSL) (a compatibility layer introduced by Microsoft that allows users to run a Linux environment natively on a Windows system without the need for a virtual machine or dual-boot setup), or terminal emulators such as Putty or MobaXterm. For more information on how to use Windows to access TSCC cluster, please contact the support team at <a href={"mailto:tscc-support@ucsd.edu"}> <span>tscc-support@ucsd.edu.</span></a></p>
+
+## Logging in to the CUI/NIST SP 800-171 compliant environment
+
+<p>Users accessing the <strong>CUI/NIST SP 800-171 compliant environment</strong> must use their dedicated <code>{"_cui"}</code> account and the CUI login node: <code>{"ssh <username>_cui@login-cui.tscc.sdsc.edu"}</code>. Authentication uses your UCSD AD password and Duo.</p>
+
+## Set up multiplexing for TSCC Host
+
+<p>Multiplexing enables the transmission of multiple signals through a single line or connection. Within OpenSSH, this capability allows the utilization of an already established outgoing TCP connection for several simultaneous SSH sessions to a remote server. This approach bypasses the need to establish new TCP connections and authenticate again for each session. <strong>That is, you won't need to reauthenticate everytime you need to open a new terminal window for whatever reason.</strong></p>
+
+<p>Below you find instructions on how you can set it up for different OSs.</p>
+
+### Linux or Mac:
+
+<p>In your local pc open or create this file: <code>{" ~/.ssh/config"}</code>, and add the following lines (use any text editor you like: vim, vi, vscode, nano, etc.):  </p>
+
+<figure className="code-example"><figcaption>TSCC Account</figcaption><pre tabIndex={0}><code>{"#TSCC Account\n  Host tscc\n\n  HostName login.tscc.sdsc.edu\n  User YOUR_USER_NAME\n  ControlPath ~/.ssh/%r@%h:%p\n         ControlMaster auto\n         ControlPersist 10"}</code></pre></figure>
+
+<p>Make sure the permission of the created config file is 600 (i.e.: <code>{"chmod 600 ~/.ssh/config"}</code>) . With that configuration, the first connection to login.tscc.sdsc.edu will create a control socket in the directory <code>{"\n\t\t\t\t\t\t\t\t\t\t~\n\t\t\t\t\t\n\t\t\t\t"}</code> <code>{"/.ssh/%r@%h:%p"}</code>; then any subsequent connections, up to 10 by default as set by <strong> MaxSessions </strong> on the SSH server, will re-use that control path automatically as multiplexed sessions.    </p>
+
+<p>While logging in you just need to type the following:  </p>
+
+<p><code>{"  $ ssh tscc\n\t\t\t\t"}</code></p>
+
+<p>Note that in the previous line you won't have to type the whole remote host address since you already configured that in the <code>{"~/.ssh/config"}</code> file previously (` <code>{"Host tscc"}</code>`). Then you're all set.</p>
+
+### Windows:
+
+<p>If you’re using PuTTY UI to generate ssh connections from your local windows pc, you can set it up so it uses multiplexing.   To reuse connections in PuTTY, activate the "Share SSH connections if possible" feature found in the "SSH" configuration area. Begin by choosing the saved configuration for your cluster in PuTTY and hit "Load". Next, navigate to the "SSH" configuration category.  </p>
+
+<p>  <img src={tsccImage0} alt={"In PuTTY, select the saved TSCC session, choose Load, and then open the SSH settings category."} /></p>
+
+<p> Check the “Share SSH connections if possible” checkbox. </p>
+
+<p><img src={tsccImage1} alt={"PuTTY SSH settings showing the connection sharing option."} /></p>
+
+<p>Navigate back to the sessions screen by clicking on "Session" at the top, then click "Save" to preserve these settings for subsequent sessions. </p>
+
+<p><img src={tsccImage2} alt={"PuTTY Session screen for saving the updated connection settings."} /></p>
+
+[Source on the SDSC website](https://www.sdsc.edu/systems/tscc/user_guide.html)

@@ -1,15 +1,80 @@
 ---
-title: TSCC Condo
+title: "TSCC Condo"
 slug: /condo
 ---
 
-## Shared ownership
+import Link from "@docusaurus/Link";
 
-In the Condo program, participating research groups purchase nodes that SDSC operates in the shared cluster. The program gives participants access to their purchased capacity along with opportunities to use idle shared capacity.
+<span id="narrow-wysiwyg-1" />
 
-## Hardware and joining
+## TSCC Condo Computing Program
 
-Use SDSC’s current specifications and purchase instructions for CPU and GPU nodes. Review warranty, renewal, and time-sharing details with TSCC staff before ordering.
+<p>Condo computing is a shared ownership model in which researchers use equipment purchase funds from grants or other sources to purchase and contribute compute servers (i.e., nodes) to the system. The result is a researcher-owned computing resource of medium to large proportions that provides access to much larger configurations than each participant purchased individually.</p>
 
-- [SDSC TSCC Condo rates, hardware and onboarding](https://www.sdsc.edu/systems/tscc/condo_details.html)
-- [Allocations and job charging](./allocations.mdx)
+<p>Under the TSCC condo program, researchers use equipment purchase funds to buy compute (CPU or GPU) nodes that will be operated as part of the cluster. Participating researchers may then have dedicated use of their purchased nodes, or they may run larger computing jobs by sharing idle nodes owned by other researchers. The main benefit is access to a much larger cluster than would typically be available to a single lab.</p>
+
+<p>Participation in the program runs nominally for five years (the duration of equipment warranty).</p>
+
+<span id="narrow-wysiwyg-2" />
+
+<hr />
+
+## Compute Resources Available for Purchase
+
+<p><strong><span><span>UPDATE: Sept 2026 - Currently due to vendor supply issues, the configuration/prices listed below are subject to change</span></span></strong></p>
+
+<p>The following tables summarize the CPU and GPU nodes that are available for purchase in the year 2026-2027 to participate in the TSCC condo program. Our approved vendors are Dell and Supermicro. The node costs are estimates; actual prices will vary with market conditions.</p>
+
+<h3 id={"cpu"}>CPU Nodes</h3>
+
+<div className="table-scroll" role="region" aria-label={"CPU Nodes"} tabIndex={0}><table><caption>CPU Nodes</caption><thead><tr><th scope={"col"}>CPU model</th><th scope={"col"}>CPU quantity</th><th scope={"col"}>Memory</th><th scope={"col"}>Estimated Cost</th></tr></thead><tbody><tr><td>Intel Xeon 6724P 16-core 3.6 GHz</td><td>2</td><td>256 GB (8GB/core)</td><td>$27,000</td></tr><tr><td>Intel Xeon 6737P 32-core 2.9 GHz</td><td>2</td><td>1 TB (15GB/core)</td><td>$44,000</td></tr></tbody><tfoot><tr><td colSpan={4}>Memory size can be increased or decreased based on the requirements. Price will vary accordingly.</td></tr></tfoot></table></div>
+
+<h3 id={"gpu"}>GPU Nodes</h3>
+
+<div className="table-scroll" role="region" aria-label={"GPU Nodes"} tabIndex={0}><table><caption>GPU Nodes</caption><thead><tr><th scope={"col"}>GPU model</th><th scope={"col"}>GPU memory</th><th scope={"col"}>GPU quantity</th><th scope={"col"}>CPU model</th><th scope={"col"}>CPU quantity</th><th scope={"col"}>Memory</th><th scope={"col"}>Estimated Cost</th></tr></thead><tbody><tr><td>NVIDIA RTX 4500 Ada</td><td>24GB</td><td>8</td><td>Intel Xeon 4814Y 16-core 2 GHz</td><td>2</td><td>256 GB</td><td>$34,900</td></tr><tr><td>NVIDIA L40S</td><td>48GB</td><td>8</td><td>Intel Xeon Silver 4314 16-core 2.4 GHz</td><td>2</td><td>256 GB</td><td>$74,000</td></tr><tr><td>NVIDIA RTX Pro 6000 Blackwell</td><td>96GB</td><td>4</td><td>Intel Xeon 6960P <span>72</span>-core 2.7 GHz</td><td>2</td><td>1TB</td><td>$96,000</td></tr></tbody><tfoot><tr><td colSpan={7}>Other GPU types will be added based on demand. Please contact us if you are looking to purchase a different model of GPU.</td></tr></tfoot></table></div>
+
+<span id="narrow-wysiwyg-3" />
+
+### Service Fees
+
+<p>A one-time system setup fee per node is required to cover the purchase of shared components (racks, network switches, cables, etc.). Researchers also pay a monthly operations fee for each of their purchased nodes. This fee covers labor to maintain the system, utilities, software licenses and other maintenance costs.</p>
+
+<span id="narrow-wysiwyg-4" />
+
+<div className="table-scroll" role="region" aria-label={"TSCC Condo table 3"} tabIndex={0}><table><thead><tr><th scope={"col"}>Service</th><th scope={"col"}>Unit</th><th scope={"col"}>UC Rate</th><th scope={"col"}>Non-UC Rate</th></tr></thead><tbody><tr><td> <p><strong>System Setup Fee</strong></p> <p><span>one-time per node</span></p> </td><td>Installation</td><td>$2,519</td><td>$4,030</td></tr><tr><td> <p><strong>Condo Operations CPU</strong></p> </td><td>Node/year</td><td>$1,417</td><td>$2,268</td></tr><tr><td> <p><strong>Condo Operations GPU</strong></p> </td><td>Node/year</td><td>$4,668</td><td>$7,468</td></tr><tr><td>Extended Systems Support</td><td>Hour</td><td>$210</td><td>$336</td></tr><tr><td>Advanced User Support</td><td>Hour</td><td>$186</td><td>$297</td></tr></tbody><tfoot><tr><td colSpan={5}><span>Recharge rates are subject to change with approval from the UC San Diego Recharge Rate Committee. Exempt from UC San Diego IDC.</span></td></tr></tfoot></table></div>
+
+## Indirect Costs (IDC) for UC San Diego Users
+
+<p>Costs associated with Cloud Computing Services (research storage, managed services and cloud services) provided by SDSC are <strong><a href={"https://blink.ucsd.edu/technology/cloud/indirect-cost-exemption.html"}>exempt from the application of IDC</a></strong> when acquired to support extramurally funded research. This includes:</p>
+
+<ul><li>Backup Storage (CommVault)</li><li>Cloud Storage and Compute</li><li>Project Storage (NFS)</li><li>Triton Shared Computing Cluster (TSCC)</li><li>Universal Scale Storage (Qumulo)</li><li>Virtualization Hosting (VMWare)</li></ul>
+
+When developing budgets for new research proposals, include these costs in the exclusions for
+
+<strong><a href={"https://blink.ucsd.edu/research/sra/preparing-proposals/budgets/indirect.html#Modified-Total-Direct-Costs-(MT"}>modified total direct costs (MTDC)</a></strong>
+
+.
+
+<span id="narrow-wysiwyg-6" />
+
+## Warranty
+
+<p>Typically five years with next business day on-site service. At the end of the period, participants must take possession or surplus their equipment. Obtaining any enclosures, switches, cables, and other ancillary components necessary to make removed nodes operational in a new location is the responsibility of the research group.</p>
+
+## Time-sharing on Condo Nodes
+
+<p>Each year, condo cluster participants will receive an allocation of cluster computing time proportional to the capacity of their purchased nodes. This amount is based on 24x365 usage of the purchased node allowing for 3% maintenance downtime. Unused computing time expire at the end of each year.</p>
+
+<p>Condo jobs that require cores less than or equal to their purchased nodes are guaranteed to start within eight hours of submission. Jobs that extend to other participants’ condo nodes have an eight–hour time limit. Beyond 8 hours, the jobs are subjected to immediate preemption if the nodes where they are running are needed to run higher–priority jobs.</p>
+
+<p>Please refer to the <Link to={"/"}>TSCC User Guide</Link> for further information on node usage, queues and time limits.</p>
+
+## Join the Condo Program
+
+<p>Please email <a href={"mailto:tscc-support@ucsd.edu"}>TSCC User Support</a> and provide your:</p>
+
+<ul><li>Name</li><li>Contact Information</li><li>Academic Institution or Industry</li><li>Affiliation (faculty, post-doc, grad student, etc.)</li><li>Brief description of your research and any software applications you plan to use</li><li>Number of nodes (and the type of nodes) you plan to purchase</li><li>Estimated number of users</li></ul>
+
+<p><strong>We will contact you with a quote and clarify any questions you may have about the TSCC program.</strong></p>
+
+[Source on the SDSC website](https://www.sdsc.edu/systems/tscc/condo_details.html)

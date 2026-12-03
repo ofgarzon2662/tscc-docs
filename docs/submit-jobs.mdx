@@ -1,15 +1,498 @@
 ---
-title: Submit and monitor jobs
+title: "Submit and monitor jobs"
 slug: /jobs/submit
 ---
 
-## Submit work to Slurm
+## Running Jobs in TSCC
 
-Before submitting a job, choose an allocation and authorized partition. Include the memory, time, CPU, and GPU resources you need. Use `sbatch` for a batch script or `srun` for an interactive session. Check the TSCC examples to match flags and job resources to your workload.
+<p>Before diving into how to submit jobs interactively or non-interactively in TSCC, we need to clarify a few important concepts that are crucial for job performance and scheduling.</p>
 
-## Follow a job
+### Slurm Job Partition
 
-Use `squeue` to see whether a job is waiting or running. Use `scontrol show job` for more detail. Before cancelling a job, confirm its ID.
+<p>As discussed previously, in SLURM, a partition is a set of nodes where a job can be scheduled. On the TSCC system, partitions vary based on factors such as hardware type, maximum job wall time, and job charging weights, which determine the cost of running a job (as explained further in the job charging section). Each job submitted to SLURM must conform to the specifications and limits of the partition it is assigned to.</p>
 
-- [SDSC job submission examples](https://www.sdsc.edu/systems/tscc/user_guide.html#narrow-wysiwyg-6)
-- [Common Slurm commands](./slurm.mdx)
+<p>Please, refer to the table below to check for the different partitions in the Hotel and Condo programs.</p>
+
+<div className="table-scroll" role="region" aria-label={"check for the different partitions in the Hotel and Condo programs"} tabIndex={0}><table><caption>check for the different partitions in the Hotel and Condo programs</caption><tbody><tr><th scope={"col"}> <p><strong>Program</strong></p> </th><th scope={"col"}> <p><strong>Partitions</strong></p> </th></tr><tr><td> <p>Hotel</p> </td><td> <p>hotel, hotel-gpu</p> </td></tr><tr><td> <p>Condo</p> </td><td> <p>condo, gold, platinum, a40, rtx3090, rtx6000</p> </td></tr></tbody></table></div>
+
+<p>The TSCC partitions for each job submitted to SLURM differ primarily in hardware type. In the "Hotel" program, CPU nodes are assigned to the <code>{"hotel"}</code> partition, while GPU nodes are assigned to the <code>{"hotel-gpu"}</code> partition. In the "Condo" program, CPU nodes are added to either the <code>{"condo"}</code>, <code>{"gold"}</code>, or <code>{"platinum"}</code> partitions, depending on the job's requirements. GPU nodes in the Condo program, however, are allocated to one of the GPU-specific partitions such as <code>{"a40"}</code>, <code>{"a100"}</code>, <code>{"rtx3090"}</code>, or <code>{"rtx6000"}</code>, with no dedicated <code>{"condo-gpu"}</code> partition. This setup ensures that jobs are directed to the appropriate resources based on the type of computation needed.</p>
+
+<p>To get information about the partitions, please use:</p>
+
+<p><code>{"$ sinfo"}</code></p>
+
+<p><code>{"a100          up 7-00:00:00      1    mix tscc-gpu-14-27"}</code></p>
+
+<p><code>{"a100          up 7-00:00:00      2  alloc tscc-gpu-14-[25,29]"}</code></p>
+
+<p><code>{"a100          up 7-00:00:00      1   idle tscc-gpu-14-31"}</code></p>
+
+<p><code>{"a40           up 7-00:00:00      1    mix tscc-gpu-10-6"}</code></p>
+
+<p><code>{"condo         up 14-00:00:0      7  down* tscc-1-27,tscc-4-[17-18,41],tscc-11-58,tscc-13-26,tscc-14-39"}</code></p>
+
+<p><code>{"condo         up 14-00:00:0      8   comp tscc-1-[11,17,41],tscc-4-[15-16],tscc-11-50,tscc-13-[8,12]"}</code></p>
+
+<p><code>{"condo         up 14-00:00:0     30    mix tscc-1-[2-10,18,25-26,28-32,39-40],tscc-4-19,tscc-6-37,tscc-8-[35-36],tscc-9-[14,17],tscc-10-13,tscc-11-[49,54],tscc-13-2,tscc-14-24"}</code></p>
+
+<p><code>{"condo         up 14-00:00:0      4  alloc tscc-1-[1,35],tscc-13-11,tscc-14-1"}</code></p>
+
+<p><code>{"condo         up 14-00:00:0     80   idle tscc-1-[12-16,33-34,36-38,42-45],tscc-8-37,tscc-9-[15-16],tscc-11-[44,47-48,51-53,55-57,59,61-68,70-75,77],tscc-13-[1,9-10,13-14,27-29,32-37],tscc-14-[2-16,20-23,40-44]"}</code></p>
+
+<p><code>{"..."}</code></p>
+
+<p>To get specific information about one partition, please use:</p>
+
+<p><code>{"$ sinfo -p <partition_name>"}</code></p>
+
+<p><code>{"PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST"}</code></p>
+
+<p><code>{"hotel*       up 7-00:00:00      1  maint tscc-11-0"}</code></p>
+
+<p><code>{"hotel*       up 7-00:00:00      1  down* tscc-11-26"}</code></p>
+
+<p><code>{"hotel*       up 7-00:00:00      2   comp tscc-11-[27-28]"}</code></p>
+
+<p><code>{"hotel*       up 7-00:00:00      6    mix tscc-11-[1,4,29-32]"}</code></p>
+
+<p><code>{"hotel*       up 7-00:00:00     25   idle tscc-11-[2-3,5-8,10-25,33-35]"}</code></p>
+
+<p><code>{"hotel-gpu    up 2-00:00:00      1  drain tscc-gpu-m10-02"}</code></p>
+
+<p><code>{"hotel-gpu    up 2-00:00:00      1   resv tscc-gpu-1-01"}</code></p>
+
+<p><code>{"hotel-gpu    up 2-00:00:00     16   idle tscc-gpu-10-9,tscc-gpu-m10-[01,03-16]"}</code></p>
+
+### SLURM Job Quality of Service (QOS)
+
+<p>In SLURM, Quality of Service (QOS) is a critical factor that influences various aspects of a job's execution, such as the maximum job wall time, scheduling priority, job preemption, and job limits. Each job submitted to SLURM is assigned a QOS, which determines how resources are allocated and how the job competes for scheduling. On TSCC, groups can have multiple QOS options. For example, the "Hotel" program includes <code>{"hotel"}</code> and <code>{"hotel-gpu"}</code> QOS, while the "Condo" program includes several QOS types, such as <code>{"condo"}</code>, <code>{"condo-gpu"}</code>, and specific QOS allocations like <code>{"hcq"}</code>, <code>{"hcp"}</code>, and <code>{"hca"}</code>, which are restricted to condo groups based on their ownership of specific node types, including gold, platinum, and GPU nodes. These QOS categories help manage and optimize resource use across different projects and hardware configurations.</p>
+
+<p>The table below shows a summary of all available QOSs in the Hotel and Condo programs.</p>
+
+<div className="table-scroll" role="region" aria-label={"summary of all available QOSs in the Hotel and Condo programs"} tabIndex={0}><table><caption>summary of all available QOSs in the Hotel and Condo programs</caption><tbody><tr><th scope={"col"}> <p><strong>Program</strong></p> </th><th scope={"col"}> <p><strong>QOS</strong></p> </th></tr><tr><td> <p>Hotel</p> </td><td> <p>hotel, hotel-gpu</p> </td></tr><tr><td> <p>Condo</p> </td><td> <p>condo, condo-gpu, hcg-&lt;...&gt;, hcp-&lt;...&gt;, hca-&lt;...&gt;</p> </td></tr></tbody></table></div>
+
+<p><strong>To keep in mind:</strong></p>
+
+<p>hcg-&lt;allocation&gt;: [H]PC [C]ondo [G]old, only for condo groups who owns gold node(s)</p>
+
+<p>hcp-&lt;allocation&gt;: [H]PC [C]ondo [P]latinum, only for condo groups who owns platinum node(s)</p>
+
+<p>hca-&lt;allocation&gt;: [H]PC [C]ondo [A]ccellerator, only for condo groups who owns GPU node(s)</p>
+
+#### Checking available Quality of Service
+
+<p>To check your available Quality of Service (QOS) in SLURM, you can use the <code>{"$ sacctmgr show assoc"}</code> command:</p>
+
+<p><code>{"$ sacctmgr show assoc user=$USER format=account,user,qos%50"}</code></p>
+
+<p><code>{"   Account       User                                                QOS"}</code></p>
+
+<p><code>{"---------- ---------- --------------------------------------------------"}</code></p>
+
+<p><code>{"    account_1    user_1                             hotel,hotel-gpu,normal"}</code></p>
+
+<p>The information above illustrates the accessible or available QOSs for the allocation (account) you are part of. This means that, when submitting a job, you need to keep this in mind to ensure that SLURM can successfully schedule and run your job in a timely manner.</p>
+
+<p>Also, you can check further characteristics of any QOS by running:</p>
+
+<p><br /><code>{"$ sacctmgr show qos format=Name%20,priority,gracetime,PreemptExemptTime,maxwall,MaxTRES%30,GrpTRES%30 where qos=hotel"}</code></p>
+
+<p><code>{" Name   Priority  GraceTime   PreemptExemptTime     MaxWall                        MaxTRES                        GrpTRES"}</code></p>
+
+<p><code>{"-------------------- ---------- ---------- ------------------- ----------- ------------------------------ ------------------------------"}</code></p>
+
+<p><code>{"hotel          0   00:00:00                      7-00:00:00                 cpu=196,node=4"}</code></p>
+
+<p>Here is a brief description of the columns in the table of the response above:</p>
+
+<ol><li><strong>Name</strong>: This is the name of the QOS. In this example, it's <code>{"hotel"}</code>.</li><li><strong>Priority</strong>: The priority level assigned to jobs submitted under this QOS. A higher value means jobs in this QOS will have higher scheduling priority.</li><li><strong>GraceTime</strong>: This represents the time allowed before a job is subject to preemption (if applicable). A value of <code>{"00:00:00"}</code> means no grace time is provided.</li><li><strong>PreemptExemptTime</strong>: The amount of time a job can run before becoming eligible for preemption.</li><li><strong>MaxWall</strong>: This is the maximum wall time (duration) that a job can run under this QOS. In this case, it is <code>{"7-00:00:00"}</code>, meaning the job can run for a maximum of seven days.</li><li><strong>MaxTRES</strong>: The maximum resources a single job can request, specified here as <code>{"cpu=196, node=4"}</code>. This means a maximum of 196 CPUs and 4 nodes can be used by a job under this QOS.</li><li><strong>GrpTRES</strong>: The maximum resources that a group or user can use collectively across all jobs under this QOS.</li></ol>
+
+<p>In SLURM, the Quality of Service (QOS) determines which partition a job can be submitted to. This mapping ensures that the job runs within the appropriate resource limits and scheduling policies defined for that QOS. When submitting a job, it is crucial to specify both the partition and the QOS to ensure that SLURM can properly allocate resources and schedule the job accordingly. Without matching the correct QOS and partition, the job may not run as expected or could be rejected.</p>
+
+<div className="table-scroll" role="region" aria-label={"Checking QOS"} tabIndex={0}><table><caption>Checking QOS</caption><tbody><tr><th scope={"col"}> <p><strong>QOS</strong></p> </th><th scope={"col"}> <p><strong>Partition</strong></p> </th></tr><tr><td> <p>hotel</p> </td><td> <p>hotel</p> </td></tr><tr><td> <p>hotel-gpu</p> </td><td> <p>hotel-gpu</p> </td></tr><tr><td> <p>condo</p> </td><td> <p>condo</p> </td></tr><tr><td> <p>hcp-&lt;...&gt;</p> </td><td> <p>platinum</p> </td></tr><tr><td> <p>hcg-&lt;...&gt;</p> </td><td> <p>gold</p> </td></tr><tr><td> <p>condo-gpu</p> </td><td> <p>a40,rtx6000,rtx3090</p> </td></tr><tr><td> <p>hca-&lt;...&gt;</p> </td><td> <p> the partition where your group’s GPU node is in</p> </td></tr></tbody></table></div>
+
+#### Hotel QOS configuration
+
+<div className="table-scroll" role="region" aria-label={"Hotel QOS configuration"} tabIndex={0}><table><caption>Hotel QOS configuration</caption><tbody><tr><th scope={"col"}> <p><strong>QOS</strong></p> </th><th scope={"col"}> <p><strong>Max Time/ Job</strong></p> </th><th scope={"col"}> <p><strong>Max Jobs submitted/Group*</strong></p> </th><th scope={"col"}> <p><strong>Max </strong><strong>CPU,node,GPU</strong><strong> /Group</strong></p> </th><th scope={"col"}> <p><strong>Max </strong><strong>CPU,node,GPU</strong><strong>/ User</strong></p> </th></tr><tr><td> <p>hotel</p> </td><td> <p>7-00:00:00</p> </td><td> <p>196</p> </td><td> </td><td> <p>cpu=196,node=4</p> </td></tr><tr><td> <p>hotel-gpu</p> </td><td> <p>2-00:00:00</p> </td><td> <p>196</p> </td><td> <p>cpu=160,gpu=16,node=4</p> </td><td> <p>cpu=40,gpu=4,node=1</p> </td></tr></tbody></table></div>
+
+#### Condo QOS configuration
+
+<div className="table-scroll" role="region" aria-label={"Condo QOS configuration"} tabIndex={0}><table><caption>Condo QOS configuration</caption><tbody><tr><th scope={"col"}> <p><strong>QOS</strong></p> </th><th scope={"col"}> <p><strong>Max Time / Job</strong></p> <p><strong>(defined in condo and GPU partitions)</strong></p> </th><th scope={"col"}> <p><strong>Max node/user</strong></p> </th></tr><tr><td> <p>condo</p> </td><td> <p>14-00:00:00</p> </td><td> <p>4</p> </td></tr><tr><td> <p>condo-gpu</p> </td><td> <p>7-00:00:00</p> </td><td> <p>4</p> </td></tr></tbody></table></div>
+
+<p><strong>Note: </strong>Jobs submitted with condo or condo-gpu QOS become preemptable after 8 hours (plus 30 min grace time).</p>
+
+#### hcq, hcp and hca QOS configuration
+
+<p>The <strong>hcq</strong>, <strong>hcp</strong>, and <strong>hca</strong> QOS configurations are used for jobs submitted to the gold, platinum, or GPU partitions, as there are no home queues or dedicated partitions for these QOS types. These configurations limit the total resources available to your group, based on the nodes you've purchased. Jobs submitted with these QOS options are not preemptible, have a high priority to start, and a maximum wall time limit of 14 days. Additionally, nodes are labeled with the appropriate QOS.</p>
+
+<p>For example, if a PI purchases eight 36-core, 256 GB RAM nodes, the nodes are added to the gold partition, contributing 288 CPU cores and 2 TB of RAM. The QOS <code>{"hcq-<allocation_name>"}</code> would be available for the group’s jobs, with a total resource limit of either 288 CPUs, 2 TB of memory, or 8 nodes.</p>
+
+#### Multi-Category Security (MCS) labelling
+
+<p>In Multi-Category Security (MCS) labeling, jobs submitted to the platinum, gold, or GPU partitions with the <strong>hcq</strong>, <strong>hcp</strong>, or <strong>hca</strong> QOS are labeled based on the group or allocation name. This labeling ensures that if a job from a PI's group is running on a node with their QOS, the entire node is labeled for that group, preventing jobs from other groups from being scheduled on the same node. As a result, only jobs from the same group and QOS can utilize the remaining resources on that node.</p>
+
+<p>MCS labeling is applied to make job assignment easier for SLURM, as it clearly defines which jobs can run on which nodes. Additionally, it enhances security by ensuring that resources are only accessible to the group that owns the node for that particular job.</p>
+
+<p><code>{""}</code></p>
+
+### Using srun for interactive Job submission
+
+<p><strong>Note: </strong>It is absolutely crucial not to run computational programs, applications, or codes on the login nodes, even for testing purposes. The login nodes are specifically designed for basic tasks such as logging in, file editing, simple data analysis, and other low-resource operations. Running computationally intensive tasks on the login nodes can negatively impact other users' activities, as they share the same login node. By overloading the login node, your tests or programs can slow down or interfere with the login and basic tasks of other users on the system. To maintain system performance and ensure fair resource use, it is crucial to restrict computational work to the appropriate compute nodes and use login nodes only for light tasks.</p>
+
+<p>Now that we have a grasp on the basic concepts explained above, we can start going deep on how to submit and monitor jobs for effecitve use of computational resource.</p>
+
+<p>The first type of job we're going to discuss is the Interactive job. An <strong>interactive job</strong> allows users to set up an interactive environment on compute nodes. The key advantage of this setup is that it enables users to run programs interactively. However, the main drawback is that users must be present when the job starts. Interactive jobs are typically used for purposes such as testing, debugging, or using a graphical user interface (GUI). It is recommended not to run interactive jobs with a large core count, as this can be a waste of computational resources.</p>
+
+<p>You can use the srun command to request an interactive session. Here's how to tailor your interactive session based on different requirements:</p>
+
+<p><code>{"srun -t short for --time hh:mm:ss  \\"}</code></p>
+
+<p><code>{"     -N short for --nodes, number of nodes \\"}</code></p>
+
+<p><code>{"     -n short for --ntasks, total number of tasks to run job on \\"}</code></p>
+
+<p><code>{"     --ntasks-per-node optional to --ntasks \\"}</code></p>
+
+<p><code>{"     -c short for --cpus-per-task, number of threads per process* \\"}</code></p>
+
+<p><code>{"     -A* short for --account <Allocation> \\"}</code></p>
+
+<p><code>{"     -p short for --partition <partition name> \\"}</code></p>
+
+<p><code>{"     -q short for --qos \\"}</code></p>
+
+<p><code>{"     -G short for --gpus number of GPU card \\"}</code></p>
+
+<p><code>{"     --mem , memory (details later) \\"}</code></p>
+
+<p><code>{"     --x11 , enabling X11 forwarding \\"}</code></p>
+
+<p><code>{"     --pty , in pseudo terminal \\"}</code></p>
+
+<p><code>{"     bash , executable to run "}</code></p>
+
+<p><strong>NOTE</strong></p>
+
+<p>The “account” in Slurm commands like srun is Slurm accounts (rather than user account), which is used for allocation purposes.</p>
+
+#### Example: Requesting a Compute Node
+
+<p>To request one regular compute node with 1 core in the hotel partition for 30 minutes, use the following command:</p>
+
+<p><code>{"$ srun --partition=hotel --pty --nodes=1 --ntasks-per-node=1 -t 00:30:00 -A xyz123 --qos=hotel --wait=0 --export=ALL /bin/bash"}</code></p>
+
+<p>In this example:</p>
+
+<ul><li>--partition=hotel: Specifies the debug partition.</li><li>--pty: Allocates a pseudo-terminal.</li><li>--nodes=1: Requests one node.</li><li>--ntasks-per-node=1: Requests 1 tasks per node.</li><li>-t 00:30:00: Sets the time limit to 30 minutes.</li><li>-A xyz123: Specifies the account.</li><li>--wait=0: No waiting.</li><li>--export=ALL: Exports all environment variables.</li><li>--qos=hotel: Quality of Service.</li><li>/bin/bash: Opens a Bash shell upon successful allocation.</li></ul>
+
+<p>A more advanced version of interactive jobs may include using MPI:</p>
+
+<p><code>{"$ srun --overlap -n 8 <mpi_executable>"}</code></p>
+
+<p>where the --overlap flag is required for interactive + MPI, otherwise srun will hang.</p>
+
+<p>For properly setting your job so it runs in a timely manner and doesn't hang, one key aspecto to consider is the allocated or requested CPU to the job. The table below shows the maximum CPU that can be requested out of a node:</p>
+
+<div className="table-scroll" role="region" aria-label={"maximum CPU that can be requested out of a node"} tabIndex={0}><table><caption>maximum CPU that can be requested out of a node</caption><tbody><tr><th scope={"col"}> <p><strong>Partition</strong></p> </th><th scope={"col"}> <p><strong>Max CPU per Node</strong></p> </th></tr><tr><td> <p>hotel</p> </td><td> <p>28</p> </td></tr><tr><td> <p>condo</p> </td><td> <p>64</p> </td></tr><tr><td> <p>gold</p> </td><td> <p>36</p> </td></tr><tr><td> <p>platinum</p> </td><td> <p>64</p> </td></tr></tbody></table></div>
+
+<p><code>{""}</code></p>
+
+<p>For example, if you consider the submission of the two interactive jobs below, you will see that both will be able to start because each requests at most the maximum number of CPUs allowed by the partition:</p>
+
+<p><code>{"$ srun -N 2 -n 128 -c 1 -p condo -q condo -A account_1 -t 8:00:00 --pty bash"}</code></p>
+
+<p><code>{"$ srun -N 2 -n 2 -c 60  -p condo -q condo -A account_1 -t 8:00:00 --pty bash"}</code></p>
+
+<p>Both jobs request 2 nodes (<code>{"-N 2"}</code>), and each node is from a condo partition, which allows a maximum of 64 CPUs per node.</p>
+
+<ul><li> <p>For the first job, the total number of requested CPUs is calculated as 1 (<code>{"-c"}</code> parameter) multiplied by 128 (<code>{"-n"}</code> parameter), resulting in 128 CPUs across the 2 requested nodes. Since each node can provide 64 CPUs, the total requested (128 CPUs) exactly matches the available CPUs across the two nodes (64 CPUs per node x 2 nodes = 128 CPUs).</p> </li><li> <p>For the second job, the total number of requested CPUs is 60 (<code>{"-c"}</code> parameter) multiplied by 2 (<code>{"-n"}</code> parameter), which equals 120 CPUs across the two condo nodes. Together, the two nodes provide a total of 128 CPUs, which is sufficient to accommodate the 120 CPUs requested by the job.</p> </li></ul>
+
+<p>By the same logic, the next job submission should fail right away given that the amount of requested CPUs is larger than the one that can be provided by the requested nodes:</p>
+
+<p><code>{"$ srun -N 2 -n 129 -c 1 -p condo -q condo -A account_1 -t 8:00:00 --pty bash"}</code></p>
+
+<p>Requesting more nodes (<code>{"-N > 1"}</code>) can increase the maximum number of CPUs available to a job; however, you should ensure that your program can efficiently run across multiple nodes. It is generally recommended to use CPUs from the same node whenever possible. For example, if you need to use a total of 8 CPUs, it is not recommended to request <code>{"-N 2 -n 4"}</code>, which would distribute the tasks across two nodes. Instead, you should request <code>{"-N 1 -n 8"}</code> to use all 8 CPUs on a single node, optimizing resource usage and reducing unnecessary overhead.</p>
+
+<p>Also, consider how much memory you will allocate to your job. The default memory allocated to a job in SLURM is 1GB per CPU core. The default unit of memory is MB, but users can specify memory in different units such as "G", "GB", "g", or "gb". Users are allowed to specify the memory requirements for their job, but it is recommended to choose an appropriate amount to ensure the program runs efficiently without wasting computational resources. The charging factor for memory usage is 0.2 per GB. The maximum amount of memory a user can request is specified on the following table. It's advisable to run small trial tests before large production runs to better estimate the memory needs.</p>
+
+<div className="table-scroll" role="region" aria-label={"maximum amount of memory a user can request"} tabIndex={0}><table><caption>maximum amount of memory a user can request</caption><tbody><tr><th scope={"col"}> <p><strong>Partition</strong></p> </th><th scope={"col"}> <p><strong>Max memory (GB) in --mem</strong></p> </th></tr><tr><td> <p>hotel</p> </td><td> <p>187</p> </td></tr><tr><td> <p>hotel-gpu</p> </td><td> <p>755</p> </td></tr><tr><td> <p>condo</p> </td><td> <p>1007</p> </td></tr><tr><td> <p>gold</p> </td><td> <p>251*</p> </td></tr><tr><td> <p>platinum</p> </td><td> <p>1007</p> </td></tr><tr><td> <p>a100/a40/rtx6000/rtx3090</p> </td><td> <p>1007/125/251/251</p> </td></tr></tbody></table></div>
+
+<p>The <code>{"--mem"}</code> flag is used to specify the amount of memory on one node. Requesting more nodes can allocate more memory to the job. However, you need first to ensure that your job can run on multiple nodes.</p>
+
+#### GPU Jobs
+
+<p>GPU jobs should be submitted by specifying the --gpus (or -G) option. For example, using --gpus 2 will allocate 2 GPU cards to the job. If requesting multiple GPUs, ensure that your program can utilize all of them efficiently. Different nodes offer varying GPU configurations; for instance, all hotel GPU nodes and Condo A100/A40 nodes have 4 GPUs per node, while Condo RTX A6000 and RTX 3090 nodes have 8 GPUs per node. Allocated GPUs are referenced through the CUDA_VISIBLE_DEVICES environment variable, and applications using CUDA libraries will automatically discover the assigned GPUs through this variable. You should never manually set the CUDA_VISIBLE_DEVICES variable.<code>{""}</code></p>
+
+### Submitting Batch Jobs Using sbatch
+
+<p>To submit batch jobs, you will use the sbatch command followed by your SLURM script. Here is how to submit a batch job:</p>
+
+<p><code>{"$ sbatch mycode-slurm.sb"}</code></p>
+
+<p><code>{"> Submitted batch job 8718049"}</code></p>
+
+<p>In this example, mycode-slurm.sb is your SLURM script, and 8718049 is the job ID assigned to your submitted job.</p>
+
+<p>In this section, we will delve into the required parameters for job scheduling in TSCC. Understanding these parameters is crucial for specifying job requirements and ensuring that your job utilizes the cluster resources efficiently. Required Scheduler Parameters</p>
+
+<ul><li>--partition (-p): Specifies which partition your job will be submitted to. For example, --partition=hotel would send your job to the hotel partition.</li><li>--qos (-q): Specifies which QOS your job will be used.</li><li>--nodes (-N): Defines the number of nodes you need for your job.</li><li>--ntasks-per-node OR --ntasks (-n): Indicates the number of tasks you wish to run per node or in total, respectively. If both are specified, SLURM will choose the value set for --ntasks.</li><li>--time (-t): Sets the maximum time your job is allowed to run, in the format of [hours]:[minutes]:[seconds].</li><li>--account (-A): Specifies the account to which the job should be charged.</li><li>--gpus: Indicates the total number of GPUs needed by your job.</li></ul>
+
+### Examples
+
+#### Example 1: Submitting to 'hotel' Partition
+
+<p>Let's say you have a CPU-intensive job that you'd like to run on one node in the ‘hotel’ partition, and it will take no more than 2 hours. Your SLURM script may look like this:</p>
+
+<figure className="code-example"><figcaption>Submitting to hotel Partition</figcaption><pre tabIndex={0}><code>{"#!/bin/bash\n\n #SBATCH --partition=hotel\n #SBATCH --nodes=1\n #SBATCH --ntasks-per-node=1\n #SBATCH --time=00:10:00\n #SBATCH --account=your_account\n #SBATCH --qos=hotel\n\n # Load Python module (adjust as necessary for your setup)\n module load python/3.8\n\n # Execute simple Python Hello World script\n python -c \"print('Hello, World!')\""}</code></pre></figure>
+
+#### Example 2: Submitting to ‘hotel-gpu’ Partition
+
+<p>Suppose you have a job requiring 1 GPUs, shared access, and expected to run for 30 minutes. Here's how you could specify these requirements:</p>
+
+<figure className="code-example"><pre tabIndex={0}><code>{"#!/bin/bash\n #SBATCH --partition=hotel-gpu\n #SBATCH --nodes=1\n #SBATCH --ntasks-per-node=1\n #SBATCH --time=00:10:00\n #SBATCH --account=your_account\n #SBATCH --gpus=1\n #SBATCH --qos=hotel-gpu\n # Load Python and TensorFlow modules\n module load singularity\n module load python/3.8\n # Execute simple TensorFlow Python script\n singularity exec -nv     tensorflow2.9.sif    python tensorflowtest.py"}</code></pre></figure>
+
+<p>Where tensorflowtest.py can be a simple Hello world script such as:</p>
+
+<figure className="code-example"><figcaption>tensorflowtest.py can be a simple Hello world script</figcaption><pre tabIndex={0}><code>{"import tensorflow as tf\n print(\"TensorFlow version:\", tf.__version__)\n hello = tf.constant(\"Hello, TensorFlow!\")\n print(hello.numpy().decode())"}</code></pre></figure>
+
+#### Example 3: OpenMP Job
+
+<p>OpenMP (Open Multi-Processing) is an API that supports multi-platform shared-memory parallel programming in C, C++, and Fortran. It allows you to write programs that can run efficiently on multi-core processors. By using OpenMP directives, you can parallelize loops and other computational blocks to run simultaneously across multiple CPU cores, thereby improving performance and reducing execution time.</p>
+
+<p>To run an OpenMP job in TSCC, you can use the following batch script as a template. This example is for a job that uses 16 CPU cores on a single node in the shared partition. The test script at the end of the template called ‘pi_openmp’ is located here: /cm/shared/examples/sdsc/tscc2/openmp. To run the bash script with the test script, copy the entire openmp directory to your own space, and from there execute the batch job: </p>
+
+<figure className="code-example"><figcaption>run an OpenMP job</figcaption><pre tabIndex={0}><code>{"!/bin/bash\n#SBATCH --job-name  openmp-slurm          #Optional, short for --job-name #SBATCH --output slurm-%j.out-%N            # Standard output file\n#SBATCH --output slurm-%j.err-%N        # Optional, for separating standard error\n#SBATCH --partition hotel                                   # Partition name\n#SBATCH --qos hotel                                          # QOS name\n#SBATCH --nodes 1                                            # Number of nodes\n#SBATCH --ntasks 1                                           # Total number of tasks\n#SBATCH --cpus-per-task 8                                 # Number of CPU cores per task\n#SBATCH --allocation <allocation>                       # Allocation name\n#SBATCH --export=ALL                       #Optional, Export all environment variables\n#SBATCH --time 01:00:00                                     # Walltime limit\n#SBATCH --mail-type END                       #Optional, Send mail when the job ends\n#SBATCH --mail-user <email>                #Optional, Send mail to this address\n# GCC environment\nmodule purge                                            # Purge all loaded modules\nmodule load slurm                                       # Load the SLURM module\nmodule load cpu                                         # Load the CPU module\nmodule load gcc                                        # Load the GCC compiler module\n\n# Set the number of OpenMP threads\nexport OMP_NUM_THREADS=8\n# Run the OpenMP job\n./pi_openmp"}</code></pre></figure>
+
+#### Breakdown of the Script
+
+<ul><li>--job-name: Specifies the job name.</li><li>--output: Sets the output file where stdout and stderr are saved. SLURM merges stdout and stderr by default. See the above OpenMP job script example for separating stderr.</li><li>--partition: Chooses the partition.</li><li>--qos: Chooses the QOS.</li><li>--nodes, --ntasks, --cpus-per-task: Define the hardware resources needed.</li><li>--export: Exports all environment variables to the job's environment.</li><li>--time: Sets the maximum runtime for the job in hh:mm:ss format.</li><li>module load: Loads necessary modules for the environment.</li><li>export OMP_NUM_THREADS: Sets the number of threads that the OpenMP job will use.</li></ul>
+
+#### Example 4: GPU Job
+
+<figure className="code-example"><figcaption>Example 4: GPU Job</figcaption><pre tabIndex={0}><code>{"#!/bin/bash #SBATCH -J amber-slurm            #Optional, short for --job-name\n #SBATCH -N 1                       #Number of nodes\n #SBATCH -n 1                       #Number of tasks per node\n #SBATCH -G 1                       #Short for --gpus Number of GPUs\n #SBATCH -t 00:10:00                #Short for --time walltime limit\n #SBATCH -o slurm-%j.out-%N         #standard output name\n #SBATCH -p hotel-gpu               #Partition name\n #SBATCH -q hotel-gpu               #QOS name\n #SBATCH -A <allocation>            #Allocation name\n module purge\n module load gpu slurm gcc/8.5.0 intel-mpi amber\n exe=`which pmemd.cuda.MPI`\n export I_MPI_PMI_LIBRARY=/cm/shared/apps/slurm/current/lib64/libpmi2.so\n export FI_PROVIDER=tcp\n export OMP_NUM_THREADS=1\n srun  -n 1 --mpi=pmi2 $exe -O -i mdin -c md12.x -o output </dev/null"}</code></pre></figure>
+
+<p><br />The script in the previous example can be found in here:</p>
+
+<p>/cm/shared/examples/sdsc/tscc2/amber/gpu/amber-slurm.sb</p>
+
+<p>Note the <code>{"#SBATCH -G 1"}</code> parameter used to request 1 GPU</p>
+
+#### Example Application Scripts:
+
+<p>Navigate to:</p>
+
+<p><code>{"$ ls /cm/shared/examples/sdsc/tscc2/"}</code></p>
+
+<p><code>{"abinit  amber  cp2k  cpmd  gamess  gaussian  gromacs  lammps  namd  nwchem  qchem  quantum-espresso  siesta  vasp openmp mpi"}</code></p>
+
+<p>This directory holds test scripts for applications like abinit, vasp, and more, optimized for both GPU and CPU nodes.</p>
+
+<p>Look for the testsh scripts or *.sb file within each folder. Although you can't execute any script directly from here, you can copy them—and the entire application directory—to your own space to run it. This will help you avoid dependency issues.</p>
+
+### Important Note on submitting jobs
+
+<p><strong>You always must specify the allocation name in your job request</strong>, whether it is Condo or Hotel partition, interactive or batch job. Please, add --account=&lt;allocation_name&gt; (-A=&lt;allocation_name&gt;) to your srun command, or #SBATCH --account=&lt;allocation_name&gt; (#SBATCH -A=&lt;allocation_name&gt;) to your job scripts. You can run the command " sacctmgr show assoc user=$USER format=account,user " to find out your allocation name.</p>
+
+<p><code>{"$ sacctmgr show assoc user=$USER format=account,user"}</code></p>
+
+<p><code>{"Account User"}</code><br /><code>{"---------- ----------"}</code><br /><code>{"account_1 user_1"}</code></p>
+
+### Checking Job Status
+
+<p>You can monitor the status of your job using the squeue command:</p>
+
+<p><code>{"$ squeue -u $USER"}</code></p>
+
+<p><code>{"JOBID PARTITION NAME USER ST TIME NODES NODELIST(REASON)"}</code></p>
+
+<p><code>{"8718049 hotel mycode user PD 0:00 1 (Priority)"}</code></p>
+
+<ul><li><strong>JOBID</strong>: This is the unique identification number assigned to each job when it is submitted. You will use this JOBID when you wish to cancel or check the status of a specific job.</li><li><strong>PARTITION</strong>: This indicates which partition (or queue) the job is submitted to. Different partitions have different resources and policies, so choose one that fits the job's requirements.</li><li><strong>NAME</strong>: This is the name of the job as specified when you submitted it. Naming your jobs meaningfully can help you keep track of them more easily.</li><li><strong>USER</strong>: This field shows the username of the person who submitted the job. When you filter by $USER, it will display only the jobs that you have submitted.</li><li><strong>ST</strong>: This stands for the status of the job. For example, "PD" means 'Pending,' "R" means 'Running,' and "C" means 'Completed.'</li><li><strong>TIME</strong>: This shows the elapsed time since the job started running. For pending jobs, this will generally show as "0:00".</li><li><strong>NODES</strong>: This indicates the number of hotel nodes allocated or to be allocated for the job.</li><li><strong>NODELIST(REASON)</strong>: This provides a list of nodes assigned to the job if it's running or the reason why the job is not currently running if it's in a pending state.</li></ul>
+
+<p>Once the job starts running, the status (ST) will change to R, indicating that the job is running:</p>
+
+<p><code>{"$ squeue -u $USER"}</code></p>
+
+<p><code>{"JOBID PARTITION NAME USER ST TIME NODES NODELIST(REASON)"}</code></p>
+
+<p><code>{"8718049 hotel mycode user R 0:02 1 tscc-14-01"}</code></p>
+
+<p>Also, you can check details on your group's queue:</p>
+
+<p><code>{"$ squeue -A <allocation>"}</code></p>
+
+<p><code>{"             JOBID PARTITION     NAME     USER ST       TIME  TIME_LIMI NODES NODELIST(REASON)"}</code></p>
+
+<p><code>{"                78     hotel     bash  user_1  R    2:20:38   12:00:00     1 tscc-11-70"}</code></p>
+
+<p>And also per partition using the -p flag:</p>
+
+<p><code>{"$ squeue -p a40"}</code></p>
+
+<p><code>{"             JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)"}</code></p>
+
+<p><code>{"           2435621       a40  jupyter  jjalili  R   21:28:15      1 tscc-gpu-10-6"}</code></p>
+
+<p><code>{"           2437644       a40  jupyter r2gonzal  R    2:03:21      1 tscc-gpu-10-6"}</code></p>
+
+<p>Finally, you can check the queue specifying the nodes like this:</p>
+
+<p><code>{"$ squeue -w tscc-11-[29-32]"}</code></p>
+
+<p><code>{"             JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)"}</code></p>
+
+<p><code>{"           2437393     hotel galyleo-   qiw071  R    3:50:50      1 tscc-11-29"}</code></p>
+
+<p><code>{"           2439008     hotel     bash jlykkean  R       7:08      1 tscc-11-32"}</code></p>
+
+<p><code>{"           2437796     hotel     bash jjmeredi  R    1:51:00      1 tscc-11-31"}</code></p>
+
+<p><code>{"           2436336     hotel Trichocl   dwc001  R   17:19:16      1 tscc-11-30"}</code></p>
+
+<p><code>{"           2437612     hotel galyleo- ssharvey  R    2:13:13      1 tscc-11-29"}</code></p>
+
+You can also Customize squeue output format with SQUEUE_FORMAT2
+
+<br />
+
+<p><code>{"$ echo $SQUEUE_FORMAT2"}</code></p>
+
+<p><code>{"JobID:.12 ,Partition:.9 ,QOS:.10 ,Name:.8 ,UserName:.10 ,State:.6,TimeUsed:.11 ,TimeLimit:.11,NumNodes:.6,NumCPUs:.5,MinMemory:.11 ,ReasonList:.50"}</code></p>
+
+<p><code>{"$ squeue -w tscc-11-[29-32]"}</code></p>
+
+<p><code>{"       JOBID PARTITION        QOS     NAME       USER  STATE       TIME  TIME_LIMIT NODES CPUS MIN_MEMORY  NODELIST(REASON)"}</code></p>
+
+<p><code>{"     2437393     hotel      hotel galyleo-     qiw071 RUNNIN    4:00:43     9:00:00     1    2         1G     tscc-11-29"}</code></p>
+
+<p><code>{"     2439008     hotel      hotel     bash jlykkeande RUNNIN      17:01     2:00:00     1   10         1G     tscc-11-32"}</code></p>
+
+<p><code>{"     2439066     hotel      hotel     bash  c1seymour RUNNIN       2:22     4:00:00     1    4         4G     tscc-11-29"}</code></p>
+
+<p><code>{"     2437796     hotel      hotel     bash jjmeredith RUNNIN    2:00:53     6:00:00     1   12         1G     tscc-11-31"}</code></p>
+
+<p><code>{"     2436336     hotel      hotel Trichocl     dwc001 RUNNIN   17:29:09  6-01:00:00     1   16       187G     tscc-11-30"}</code></p>
+
+<p><code>{"     2437612     hotel      hotel galyleo-   ssharvey RUNNIN    2:23:06  1-00:00:00     1    2       180G     tscc-11-29"}</code></p>
+
+#### Canceling Jobs
+
+<p>To cancel a running or a queued job, use the scancel command:</p>
+
+<p><code>{"$ scancel 8718049"}</code></p>
+
+#### Information on the Partitions
+
+<p><code>{"$ sinfo"}</code></p>
+
+#### Checking Available Allocation
+
+<p><code>{"$ sacctmgr show assoc user=$USER format=account,user"}</code></p>
+
+<p>Check details of your job by running scontrol:</p>
+
+<p><code>{"$ scontrol show job <job-id>"}</code></p>
+
+<p>Also, check elapsed time for a running or finished job:</p>
+
+<p><code>{"$ sacct --format=Elapsed -j <job-id>"}</code></p>
+
+The scontrol and/or sacct commands introduced above are also good to be added to the end of the job script for recording the job status.
+
+You can also use the Top command offered in the linux distributions to see dynamic real-time view of the running system. First, you must log in to the compute node assigned to you. Then, you can simply type
+
+<code>{"$ top"}</code>
+
+:
+
+<code>{"PID USER PR NI VIRT RES SHR S %CPU %MEM TIME+ COMMAND"}</code>
+
+<br />
+
+<code>{"3178080 user_1 20 0 36.1g 2.3g 18800 S 257.3 1.2 2:38.58 java"}</code>
+
+<br />
+
+<code>{"3178013 user_2 20 0 36.0g 2.0g 18684 S 241.1 1.1 2:40.34 java"}</code>
+
+<br />
+
+<code>{"3167931 user_3 20 0 979964 888352 3100 R 97.0 0.5 67:35.84 samtools"}</code>
+
+<br />
+
+<code>{"3083257 user_4 20 0 389340 107964 14952 S 1.0 0.1 1:28.24 jupyter-lab"}</code>
+
+<br />
+
+<code>{"3177635 user_4 20 0 20304 5424 3964 R 1.0 0.0 0:00.62 top"}</code>
+
+Also, while in the compute node, you can check the total amount of free and used physical and swap memory in the system.
+
+<p><strong><code>{""}</code></strong><code>{"$ free -h"}</code></p>
+
+<p><code>{"              total        used        free      shared  buff/cache   available"}</code></p>
+
+<p><code>{"Mem:           125G        6.1G        112G        200M        7.0G        118G"}</code></p>
+
+<p><code>{"Swap:          2.0G        1.9G        144M"}</code></p>
+
+The
+
+<code>{"nvidia-smi"}</code>
+
+(NVIDIA System Management Interface) command is another powerful tool used for monitoring and managing GPUs on a system. It provides information such as GPU utilization, memory usage, temperature, power consumption, and the processes currently using the GPU. You should be logged in to the GPU node first in order to be able to run this command:
+
+<p><code>{"$ nvidia-smi"}</code></p>
+
+<p><code>{"Tue Sep 24 00:06:17 2024"}</code></p>
+
+<p><code>{"+---------------------------------------------------------------------------------------+"}</code></p>
+
+<p><code>{"| NVIDIA-SMI 530.30.02              Driver Version: 530.30.02    CUDA Version: 12.1     |"}</code></p>
+
+<p><code>{"|-----------------------------------------+----------------------+----------------------+"}</code></p>
+
+<p><code>{"| GPU  Name                  Persistence-M| Bus-Id        Disp.A | Volatile Uncorr. ECC |"}</code></p>
+
+<p><code>{"| Fan  Temp  Perf            Pwr:Usage/Cap|         Memory-Usage | GPU-Util  Compute M. |"}</code></p>
+
+<p><code>{"|                                         |                      |               MIG M. |"}</code></p>
+
+<p><code>{"|=========================================+======================+======================|"}</code></p>
+
+<p><code>{"|   0  Tesla P100-PCIE-16GB            On | 00000000:04:00.0 Off |                    0 |"}</code></p>
+
+<p><code>{"| N/A   36C    P0               53W / 250W|   2632MiB / 16384MiB |     86%      Default |"}</code></p>
+
+<p><code>{"|                                         |                      |                  N/A |"}</code></p>
+
+<p><code>{"+-----------------------------------------+----------------------+----------------------+"}</code></p>
+
+<p><code>{"|   1  Tesla P100-PCIE-16GB            On | 00000000:05:00.0 Off |                    0 |"}</code></p>
+
+<p><code>{"| N/A   35C    P0               26W / 250W|      0MiB / 16384MiB |      0%      Default |"}</code></p>
+
+<p><code>{"|                                         |                      |                  N/A |"}</code></p>
+
+<p><code>{"+-----------------------------------------+----------------------+----------------------+"}</code></p>
+
+<p><code>{"+---------------------------------------------------------------------------------------+"}</code></p>
+
+<p><code>{"| Processes:                                                                            |"}</code></p>
+
+<p><code>{"|  GPU   GI   CI        PID   Type   Process name                            GPU Memory |"}</code></p>
+
+<p><code>{"|        ID   ID                                                             Usage      |"}</code></p>
+
+<p><code>{"|=======================================================================================|"}</code></p>
+
+<p><code>{"|    0   N/A  N/A     67028      C   ...iqo2tw4hqbb4mluy/bin/pmemd.cuda.MPI      370MiB |"}</code></p>
+
+<p><code>{"|    0   N/A  N/A     67029      C   ...iqo2tw4hqbb4mluy/bin/pmemd.cuda.MPI      370MiB |"}</code></p>
+
+<p><code>{"+---------------------------------------------------------------------------------------+"}</code></p>
+
+<hr />
+
+[Source on the SDSC website](https://www.sdsc.edu/systems/tscc/user_guide.html)

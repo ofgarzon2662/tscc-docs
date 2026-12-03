@@ -1,17 +1,66 @@
 ---
-title: Storage and data transfer
+title: "Storage and data transfer"
 slug: /storage
 ---
 
-## Choose a storage location
+<span id="narrow-wysiwyg-4" />
 
-| Location | Typical use |
-| --- | --- |
-| Home | Code, configuration, and small inputs |
-| Shared Lustre scratch | Large transient files and high-throughput jobs |
-| Compute-node scratch | Temporary files during a job, especially workloads with many small file operations |
-| Project storage | Research data that needs longer-lived shared storage |
+## TSCC File System
 
-Move output you need to keep before scratch is cleaned up. Check the SDSC guide for current paths, quotas, purge periods, and available transfer methods. The [NIST environment](./nist-800-171.mdx) has its own data-handling requirements.
+### Home File System Overview
 
-[SDSC file system and data transfer guidance](https://www.sdsc.edu/systems/tscc/user_guide.html#narrow-wysiwyg-4)
+<p>For TSCC, the home directory is the primary location where the user-specific data and configuration files are stored. However, it has some limitations, and proper usage is essential for optimized performance.</p>
+
+### Location and Environment Variable
+
+<ul><li>After logging in, you'll find yourself in the /home directory.</li><li>This directory is also accessible via the environment variable $HOME.</li></ul>
+
+### Storage Limitations and Quota
+
+<ul><li>The home directory comes with a storage quota of 100GB.</li><li>It is not meant for large data storage or high I/O operations.</li></ul>
+
+### What to Store in the Home Directory
+
+<ul><li>You should only use the home directory for source code, binaries, and small input files.</li></ul>
+
+### What Not to Do
+
+<ul><li>Avoid running jobs that perform intensive I/O operations in the home directory.</li><li>For jobs requiring high I/O throughput, it's better to use Lustre or local scratch space.</li></ul>
+
+### Parallel Lustre File System
+
+<p><strong>Global parallel filesystem</strong>: TSCC features a 2 PB shared Lustre parallel file system from Data Direct Network (DDN) with a performance ranging up to 20GB/second <span><span>.</span> </span>If your job requires high-performance I/O operations written in large blocks, it is advisable to use Lustre or local scratch space instead of the home directory. These are set up for higher performance and are more suitable for tasks requiring intensive read/write operations at a scale. Note that Lustre is not suitable for metadata intensive I/O involving a lot of small files or continuous small block writes. The node local NVMe scratch should be used for such I/O.</p>
+
+<ul><li><strong>Lustre Scratch Location</strong>: <code>{"/tscc/lustre/ddn/scratch/$USER"}</code></li><li>Good for high-performance I/O operations</li><li> <p>Not for extensive small I/O, i.e., you have more than O(200) small files open simultaneously (use local storage space instead)</p> </li><li> <p>Use lfs command to check your disk quota and usage: <code>{"$ lfs quota -uh $USER /tscc/lustre/ddn/scratch/$USER"}</code></p> </li></ul>
+
+<p><strong>Note</strong>: Files older than 90 days, based on the creation date, are purged.</p>
+
+<p>If your workflow requires extensive small I/O, contact user support at <a href={"mailto:tscc-support@ucsd.edu"}>tscc-support@ucsd.edu</a> to avoid putting undue load on the metadata server.</p>
+
+### Project Storage and Local Scratch
+
+<p>The TSCC project filesystem, located at <code>{"/tscc/projects"}</code>, is not managed by TSCC itself. Instead, it is available for purchase through the SDSC RDS group. Additionally, only storage that is operated by SDSC can be mounted on this filesystem. This setup ensures that data management aligns with SDSC policies.</p>
+
+<p>In contrast, the compute node's local scratch space, found at <code>{"/scratch/$USER/job_$SLURM_JOBID"}</code>, is a temporary storage area. It is ideal for handling small files during computations, with a shared space ranging from 200 GB to 2 TB. However, this space is purged automatically at the end of running jobs, making it suitable for short-term storage needs during active computational tasks.</p>
+
+### Node Local NVMe-based Scratch File System
+
+<p>All compute and GPU nodes in TSCC come with NVMe-based local scratch storage, but the sizes vary based on the node types. The range of memory space is 200GB to 2TB.</p>
+
+<p>This NVMe-based storage is excellent for I/O-intensive workloads and can be beneficial for both small and large scratch files generated on a per-task basis. Users can access the SSDs only during job execution. The path to access the SSDs is /scratch/$USER/job_$SLURM_JOBID.</p>
+
+<p><strong>Note on Data Loss</strong>: Any data stored in /scratch/$USER/job_$SLURM_JOBID is automatically deleted after the job is completed, so remember to move any needed data to a more permanent storage location before the job ends.</p>
+
+<p>Recommendations:</p>
+
+<ul><li>Use Lustre for high-throughput I/O but be mindful of the file and age limitations.</li><li>Utilize NVMe-based storage for I/O-intensive tasks but remember that the data is purged at the end of each job.</li><li>For any specialized I/O needs or issues, contact support for guidance.</li></ul>
+
+<p>For more information or queries, or contact our support team at <a href={"mailto:tscc-support@ucsd.edu"}>tscc-support@ucsd.edu</a>.</p>
+
+### Data Transfer from/to External Sources
+
+<p>Data can be transferred from or to external sources in several ways. For Unix, Linux, or Mac machines (including between clusters), commands such as <code>{"scp"}</code>, <code>{"rsync"}</code>, and <code>{"sftp"}</code> can be used. When transferring data from a download link on a website, users can right-click on the link to copy its location and then use the <code>{"wget"}</code> command to download it.</p>
+
+<p>For transfers from commercial cloud storage services like Dropbox or Google Drive, tools like <code>{"Rclone"}</code> are available. Globus is also used for data transfers, and while access to scratch storage space via Globus will be implemented later, access to project storage is already available through RDS. Additionally, GUI tools such as MobaXterm and FileZilla provide more user-friendly interfaces for data transfers.</p>
+
+[Source on the SDSC website](https://www.sdsc.edu/systems/tscc/user_guide.html)

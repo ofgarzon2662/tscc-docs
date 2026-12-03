@@ -1,16 +1,224 @@
 ---
-title: Allocations and job charging
+title: "Allocations and job charging"
 slug: /jobs/allocations
 ---
 
-## Identify the correct allocation
+import tsccImage0 from "@site/static/img/tscc/TSCC_Partition.png";
 
-A job uses resources from a specified allocation. Your account determines which partitions and quality-of-service settings you can use. See the [Slurm command reference](./slurm.mdx) for ways to inspect your account and available partitions.
+<span id="narrow-wysiwyg-6" />
 
-## Review charges
+## Running Jobs
 
-Check the current charging rules for the resources and partition you request. Condo and Hotel allocations have different purchasing and renewal terms.
+<p>TSCC harnesses the power of the Simple Linux Utility for Resource Management (SLURM) to effectively manage resources and schedule job executions. To operate in batch mode, users employ the sbatch command to dispatch tasks to the compute nodes. Please note: it's imperative that heavy computational tasks are delegated exclusively to the compute nodes, avoiding the login nodes.</p>
 
-- [SDSC allocations, partitions, and charging examples](https://www.sdsc.edu/systems/tscc/user_guide.html#narrow-wysiwyg-6)
-- [TSCC Condo](./condo.mdx)
-- [TSCC Hotel](./hotel.mdx)
+<p>Before delving deeper into job operations, it's crucial for users to grasp foundational concepts such as Allocations, Partitions, Credit Provisioning, and the billing mechanisms for both Hotel and Condo models within TSCC. This segment of the guide offers a comprehensive introduction to these ideas, followed by a detailed exploration of job submission and processing.</p>
+
+### Allocations
+
+<p>An allocation refers to a designated block of service units (SUs) that users can utilize to run tasks on the supercomputer cluster. Each job executed on TSCC requires a valid allocation, and there are two primary types of allocations: the Hotel and the Condo. In TSCC, SUs are measured in minutes.</p>
+
+<p>There are 2 types of allocations in TSCC, as described below.</p>
+
+#### Hotel Allocation
+
+<p>Hotel Allocations are versatile as they can be credited to users at any point throughout the year, operating on a pay-as-you-go basis. A unique feature of this system is the credit rollover provision, where unused credits from one year seamlessly transition into the next. </p>
+
+<p>Hotel allocation names are in the form of htl###. E.g.: htl10. Allocations in htl100 (for individual users) and htl171 (for trial accounts) are individual allocation.</p>
+
+<p><strong>Note: </strong>For UCSD affiliates, the minimum hotel purchase is $<span>352 </span> (600,000 SUs in min). For other UC affiliates, the minimum hotel purchase is $<span>563</span> (600,000 SUs in min).</p>
+
+#### Condo Allocation
+
+<p>Every year, Condo users receive credit allocations on an annual basis for 5 years based on the number and type of server they have purchased. It's crucial to note that any unused Service Units (SUs) won't carry over to the next year. Credits are consistently allocated on the 4th Monday of each September.</p>
+
+<p>Condo allocation names may be of the form csd### or others. E.g.: csd792, ddp302.</p>
+
+<p>The formula to determine the yearly Condo SU allocation is:</p>
+
+<p><code>{"[Total cores of the node + (0.2 * Node's memory in GB) + (#RTX3090s * 20) +   (#A40s *10) + (#RTXA6000s * 30)] * 365 days * 24 hours * 60 minutes * 0.97 uptime"}</code></p>
+
+<p>writen in a more compact way:</p>
+
+<p><code>{"(Total CPU cores of the node + ( .2 * Total memory of the node in GB)+ (Allocation factor * total GPU cards)) * 60 mins * 24 hours * 365 days * .97 uptime"}</code></p>
+
+<p>Keep in mind the allocation factor in the table below:</p>
+
+<div className="table-scroll" role="region" aria-label={"Allocation factor"} tabIndex={0}><table><caption>Allocation factor</caption><tbody><tr><th scope={"col"}> <p><strong>GPU</strong></p> </th><th scope={"col"}> <p><strong>Allocation factor</strong></p> </th></tr><tr><td>  </td><td>  </td></tr><tr><td> <p>A40</p> </td><td> <p>10</p> </td></tr><tr><td> <p>RTX A6000</p> </td><td> <p>30</p> </td></tr><tr><td> <p>RTX3090</p> </td><td> <p>20</p> </td></tr></tbody></table></div>
+
+<p>For example, suppose your group owns a 64-core node with 1024 GB in TSCC . The SUs added for the year to this node would be: [64 + (0.2 * 1024)] * 365 days * 24 hours * 60 minutes * 0.97 uptime = 328.8 * 509,382 = <span id={"cwos"}>137,042,841</span>.6SUs in minutes for the calendar year.</p>
+
+<p>The allocation time will be prorated on the first and fifth year based on when the server is added to the TSCC cluster.</p>
+
+<p>Let's consider a simple example to better understand how the allocation of resources would work.</p>
+
+<p>Assume that a 64-core. 1024 GB CPU node is added to TSCC 25 days prior to the next 4th Monday of September. When this node is added, the amount of SUs provissioned is:</p>
+
+<p><code>{"(64 + (.2 * 1024)) * 509832 * 25 / 365 = 9,386,496 SUs (minutes)"}</code></p>
+
+<p>Then, the 4th Monday of September, the amount reallocated to the node is:</p>
+
+<p><code>{"(64 + (.2 * 1024)) * 509832 = 137,042,842 SUs (minutes)"}</code></p>
+
+<p>Keep in mind that there is no roll over of any unused SUs from the previous year.</p>
+
+#### Checking available allocations
+
+<p>When searching for available allocations, you can use:</p>
+
+<p><code>{"$ sacctmgr show assoc"}</code></p>
+
+<p>For example:</p>
+
+<p>$ sacctmgr show assoc user$USER  format=account,user</p>
+
+<p>   Account       User</p>
+
+<p>---------- ----------</p>
+
+<p>    account_1    user_1</p>
+
+<p><code>{"sacctmgr show assoc"}</code> can also show all user accounts in your allocation:</p>
+
+<p> <code>{"$ sacctmgr show assoc account=use300 format=account,user"}</code></p>
+
+<p>This can be useful for reviewing the members of a specific account and may help provide insights when troubleshooting an issue.</p>
+
+<p><strong>Note: </strong>The “account” in sacctmgr and other Slurm commands is Slurm accounts (rather than user account), which is used for allocation purposes.</p>
+
+### Partitions
+
+On a supercomputer cluster, partitions are essentially groups of nodes that are configured to meet certain requirements. They dictate what resources a job will use. It's important to note that a
+
+<strong>partition</strong>
+
+refers to a set of available resources, whereas an
+
+<strong>allocation</strong>
+
+refers to the specific resources assigned to a job from within that partition. In order to submit a job and get it running in the system, you need to keep in mind the specifications and limits of the partition you’re about to use.
+
+SLURM (Simple Linux Utility for Resource Management) is deployed as the workload and resource manager in TSCC. It is responsible for scheduling and managing jobs across the cluster, efficiently allocating resources to ensure optimal performance. As the scheduler, SLURM handles job queuing, prioritization, and resource allocation, ensuring that jobs run on the appropriate nodes within the constraints of the partitions. This system is crucial for managing the workload on TSCC and maximizing resource usage across the supercomputing environment.
+
+To get information about max wall time, allowed QOS, MaxCPUsPerNode, nodes that the partition uses, etc., you can simply run the following command, which will give you information about the partition you’re currently in:
+
+<p><code>{" $ scontrol show partition"}</code></p>
+
+<p>This will show something like:</p>
+
+<p>  <img src={tsccImage0} alt={"Sample scontrol show partition output for Hotel, showing its allowed QOS, seven-day time limit, node counts, and billing weights."} /></p>
+
+<p>The default walltime for all queues is now one hour. Max walltimes are still in force per the below list.</p>
+
+<p>If you want to obtain information about all the partitions in the system, you can alternatively use the following command:</p>
+
+<p><code>{"$ scontrol show partitions"}</code></p>
+
+<p>Note the ‘s’ at the end of the command.</p>
+
+<p>For additional information, some of the limits for certain partitions are provided for each partition in the table below. The allowed QOS must be specified for each partition.</p>
+
+<p>We'll be diving deeper into partitions in the Job Submission section later in this guide.</p>
+
+### Quality of Service (QOS):
+
+<p>QOS for each job submitted to Slurm affects job scheduling priority, job preemption and job limits. QOS available are:</p>
+
+<ul><li>hotel</li><li>hotel-gpu</li><li>Condo</li><li>hcg- &lt;project-name&gt;</li><li>hcp- &lt;project-name&gt;</li><li>condo-gpu</li><li>hca -&lt;project-name&gt;</li></ul>
+
+<p>In the previous list, &lt;project-name&gt; refers to the allocation id for the project. For TSCC (Slurm), that is the Account, or simply put, the group name of the user. </p>
+
+<p>More on QOSs will be discussed in the Job submission section of this guide.</p>
+
+### How to Specify Partitions and QOS in your Job Script
+
+<p>You are required to specify which partition and QOS you'd like to use in your SLURM script (*.sb file) using the #SBATCH directives. Keep in mind the specificactions of each QOS for the different parftitions as shown in tables 2 and 3. Here's an example for a job script that requests one node from the hotel partition:</p>
+
+<p><code>{"#!/bin/bash"}</code></p>
+
+<p><code>{"#SBATCH --partition=hotel"}</code></p>
+
+<p><code>{"#SBATCH --QOS=hotel"}</code></p>
+
+<p><code>{"#SBATCH --nodes=1"}</code></p>
+
+<p><code>{"# ... Other SLURM options ..."}</code></p>
+
+<p><code>{"# Your job commands go here"}</code></p>
+
+### CPU nodes
+
+<div className="table-scroll" role="region" aria-label={"Specify Partitions and QOS - CPU nodes"} tabIndex={0}><table><caption>Specify Partitions and QOS - CPU nodes</caption><tbody><tr><th scope={"col"}> <p><strong>Partition Name</strong></p> </th><th scope={"col"}> <p><strong>Max Walltime</strong></p> </th><th scope={"col"}> <p><strong>Allowed QOS</strong></p> </th></tr><tr><td> <p>hotel</p> </td><td> <p> 7 days</p> </td><td> <p>hotel</p> </td></tr><tr><td> <p>gold</p> </td><td> <p>14 Days</p> </td><td> <p>condo, hcg- &lt;project-name&gt;</p> </td></tr><tr><td> <p>platinum</p> </td><td> <p>14 Days</p> </td><td> <p>condo, hcp- &lt;project-name&gt;</p> </td></tr></tbody></table></div>
+
+<p>Table 2: CPU Partitions information. hcg = [H]PC [C]ondo [G]old, hcp = [H]PC [C]ondo [P]latinum</p>
+
+### GPU nodes
+
+<div className="table-scroll" role="region" aria-label={"Specify Partitions and QOS - GPU nodes"} tabIndex={0}><table><caption>Specify Partitions and QOS - GPU nodes</caption><tbody><tr><th scope={"col"}> <p><strong>Partition Name</strong></p> </th><th scope={"col"}> <p><strong>Max Walltime</strong></p> </th><th scope={"col"}> <p><strong>Allowed QOS</strong></p> </th></tr><tr><td> <p>hotel_gpu</p> </td><td> <p>48 Hrs</p> </td><td> <p>hotel-gpu</p> </td></tr><tr><td> <p>rtx3090</p> </td><td> <p> 7 Days</p> </td><td> <p>condo-gpu, hca -&lt;project-name&gt;</p> </td></tr><tr><td> <p>a40</p> </td><td> <p> 7 Days</p> </td><td> <p>condo-gpu,hca-&lt;project&gt;</p> </td></tr></tbody></table></div>
+
+<p>Table 3: GPU Partitions information. hca = [H]PC [C]ondo [A]ccelerator</p>
+
+### Job Charging in Condo
+
+<p>For condo allocations, the charging of the jobs is based on the memory and the number of cores used by the job. The charging also varies based on the type of GPU used.</p>
+
+<p>Job Charge:</p>
+
+<p><code>{"( (Total # cores/job + (.2 * Total memory requested/job) + (Total # A100/job * 60) + (Total # A40/job * 10) + (Total # RTX6000s/job * 30) + (Total # RTX3090s/job * 20) ) * Job runtime (in seconds)/60"}</code></p>
+
+<p><br /><strong>Example using Job Charge:</strong></p>
+
+<p>Let's assume a researcher wants to run a job that requires:</p>
+
+<ul><li>16 cores</li><li>32GB of requested memory</li><li>1 A100 GPU</li><li>The job has a runtime of 120 minutes (or 2 hours), or 7200 seconds.</li></ul>
+
+#### Calculation
+
+Given the formula, plug in the values:
+
+<p><strong>Core Charge</strong>: 16 cores</p>
+
+<p><strong>Memory Charge</strong>: 0.2 * 32GB = 6.4, but we'll use 6 in this case given that SLURM will only take integers for this calculations.</p>
+
+<p><strong>A100 GPU Charge</strong>: 1 A100 GPU  * 60 = 60</p>
+
+<p>Sum these charges: 16 + 6 + 60 = 82</p>
+
+<p>Now, multiply by the job runtime:  82 * 7200 seconds / 60 = <span>9,840</span> SUs</p>
+
+#### Result
+
+<p>The total cost for running the job would be <span>9,888</span> Service Units. Charging is always based on the resources that were used by the job.  The more resources you use and the longer your job runs, the more you'll be charged from your allocation. </p>
+
+### Job Charging in Hotel
+
+The formula used to calculate the job charging in hotel is as follows:
+
+### (Total # cores/job + (.2 * Total memory requested/job) + (Total #GPU/job * 30)) * Job runtime (in seconds)/60
+
+<strong>Example using Job Charge:</strong>
+
+<p>Let's assume a researcher wants to run a job that requires:</p>
+
+<ul><li>16 cores</li><li>32GB of requested memory</li><li>1 A100 GPU</li><li>The job has a runtime of 120 minutes (or 2 hours), or 7200 seconds.</li></ul>
+
+#### Calculation
+
+Given the formula, plug in the values:
+
+<strong>Core Charge</strong>
+
+: 16 cores
+
+<strong>Memory requested</strong>
+
+: 0.2 * 32GB = 6.4, but we'll use 6 in this case given that SLURM will only take integers for this calculations.
+
+<strong>A100 GPU Charge</strong>
+
+: 1 A100 GPU * 30 = 30
+
+Sum these charges: 16 + 6 + 30 = 52. Now, multiply by the job runtime:  52 * 7200 seconds / 60 = 6,240 SUs
+
+<p>Note that in hotel there is no differentiation on the type of the GPU used. All GPUs have the same flat charging factor of 30.</p>
+
+[Source on the SDSC website](https://www.sdsc.edu/systems/tscc/user_guide.html)

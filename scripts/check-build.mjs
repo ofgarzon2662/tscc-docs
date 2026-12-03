@@ -33,6 +33,20 @@ for (const route of routes) {
 const pages = new Map(await Promise.all(routes.map(async route => [
   route, load(await readFile(join("build", route, "index.html"), "utf8")),
 ])));
+const sourceManifest = JSON.parse(await readFile("source-manifest.json", "utf8"));
+for (const page of Object.values(sourceManifest.pages)) {
+  const $ = pages.get(`${page.slug}/`);
+  if (!$) throw new Error(`Missing migrated page: ${page.slug}`);
+  if ($("main table").length !== page.tables || $("main pre").length !== page.codeExamples
+    || $("main img").length !== page.images.length || $("main img").toArray().some(el => !el.attribs.alt?.trim())) {
+    throw new Error(`Migrated tables, examples or images do not match the manifest at ${page.slug}`);
+  }
+}
+for (const target of Object.values(sourceManifest.guide_fragments)) {
+  const [route, id] = target.split("#");
+  if (!pages.get(route)?.(`[id="${id}"]`).length) throw new Error(`Missing legacy guide fragment: ${target}`);
+}
+
 const base = `/${project}/`;
 const origin = "https://docs.invalid";
 const checkedFiles = new Set();
