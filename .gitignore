@@ -1,0 +1,8 @@
+/node_modules/
+/.docusaurus/
+/build/
+/.migration/
+/playwright-report/
+/test-results/
+/.env*
+*.local

@@ -1,0 +1,15 @@
+---
+title: Submit and monitor jobs
+slug: /jobs/submit
+---
+
+## Submit work to Slurm
+
+Before submitting a job, choose an allocation and authorized partition. Include the memory, time, CPU, and GPU resources you need. Use `sbatch` for a batch script or `srun` for an interactive session. Check the TSCC examples to match flags and job resources to your workload.
+
+## Follow a job
+
+Use `squeue` to see whether a job is waiting or running. Use `scontrol show job` for more detail. Before cancelling a job, confirm its ID.
+
+- [SDSC job submission examples](https://www.sdsc.edu/systems/tscc/user_guide.html#narrow-wysiwyg-6)
+- [Common Slurm commands](./slurm.mdx)

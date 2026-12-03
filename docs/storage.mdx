@@ -1,0 +1,17 @@
+---
+title: Storage and data transfer
+slug: /storage
+---
+
+## Choose a storage location
+
+| Location | Typical use |
+| --- | --- |
+| Home | Code, configuration, and small inputs |
+| Shared Lustre scratch | Large transient files and high-throughput jobs |
+| Compute-node scratch | Temporary files during a job, especially workloads with many small file operations |
+| Project storage | Research data that needs longer-lived shared storage |
+
+Move output you need to keep before scratch is cleaned up. Check the SDSC guide for current paths, quotas, purge periods, and available transfer methods. The [NIST environment](./nist-800-171.mdx) has its own data-handling requirements.
+
+[SDSC file system and data transfer guidance](https://www.sdsc.edu/systems/tscc/user_guide.html#narrow-wysiwyg-4)

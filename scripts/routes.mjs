@@ -1,0 +1,17 @@
+export const routes = [
+  "/",
+  "/system/",
+  "/access/",
+  "/storage/",
+  "/software/",
+  "/jobs/allocations/",
+  "/jobs/submit/",
+  "/jobs/slurm/",
+  "/account/",
+  "/open-ondemand/",
+  "/citations/",
+  "/condo/",
+  "/hotel/",
+  "/nist-800-171/",
+  "/search/",
+];
