@@ -1,0 +1,149 @@
+:root {
+  --tscc-navy: #182b49;
+  --tscc-blue: #00629b;
+  --tscc-gold: #c69214;
+  --tscc-sand: #f5f0e6;
+  --ifm-color-primary: var(--tscc-blue);
+  --ifm-color-primary-dark: #00588b;
+  --ifm-color-primary-darker: #005383;
+  --ifm-color-primary-darkest: #00456d;
+  --ifm-color-primary-light: #006da6;
+  --ifm-color-primary-lighter: #0071ad;
+  --ifm-color-primary-lightest: #0077b5;
+  --ifm-font-family-base: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --ifm-font-color-base: var(--tscc-navy);
+  --ifm-navbar-padding-horizontal: clamp(1rem, 4vw, 3rem);
+  --ifm-navbar-shadow: 0 1px 0 #dce4ec;
+  --ifm-menu-color-background-active: var(--tscc-sand);
+}
+
+.navbar {
+  border-top: .25rem solid var(--tscc-gold);
+}
+
+.navbar__brand,
+.navbar__link {
+  color: var(--tscc-navy);
+}
+
+.navbar__link--active {
+  color: var(--tscc-blue);
+  text-decoration: underline;
+  text-underline-offset: .25rem;
+}
+
+.tscc-search {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+}
+
+.tscc-search input,
+.tscc-search button {
+  min-height: 2rem;
+  padding: .25rem .4rem;
+  border: 1px solid var(--tscc-blue);
+  border-radius: .25rem;
+  font: inherit;
+  font-size: .875rem;
+}
+
+.tscc-search input {
+  min-width: 0;
+  width: clamp(5.5rem, 19vw, 12rem);
+  color: var(--tscc-navy);
+  background: #fff;
+}
+
+.tscc-search input::placeholder {
+  color: #526172;
+  opacity: 1;
+}
+
+.tscc-search button {
+  color: #fff;
+  background: var(--tscc-blue);
+  cursor: pointer;
+}
+
+.markdown a:not(.hash-link) {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.markdown h1 {
+  text-wrap: balance;
+}
+
+.markdown h2 {
+  border-bottom: 1px solid #dce4ec;
+  padding-bottom: .35rem;
+}
+
+.markdown p,
+.markdown li {
+  line-height: 1.65;
+}
+
+.markdown img {
+  max-width: 100%;
+  height: auto;
+}
+
+.markdown .table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.markdown .table-scroll table {
+  display: table;
+  width: 100%;
+  margin: 0;
+}
+
+.markdown .table-scroll {
+  margin-block-end: 1.5rem;
+}
+
+.markdown th {
+  background: var(--tscc-sand);
+}
+
+.markdown caption {
+  text-align: left;
+  font-weight: 700;
+  padding: .4rem 0;
+}
+
+.markdown figure {
+  margin: 1.25rem 0;
+}
+
+.markdown figcaption {
+  margin-top: .4rem;
+  font-size: .9375rem;
+}
+
+.markdown pre,
+.markdown code {
+  color: var(--tscc-navy);
+}
+
+:where(a, button, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--tscc-blue);
+  outline-offset: 3px;
+}
+
+.footer {
+  background: #eef3f7;
+}
+
+.guide-intro {
+  border-inline-start: .25rem solid var(--tscc-gold);
+  padding: .8rem 1rem;
+  background: var(--tscc-sand);
+}
+
+.guide-intro > :last-child {
+  margin-block-end: 0;
+}

@@ -1,0 +1,18 @@
+---
+title: Common Slurm commands
+slug: /jobs/slurm
+---
+
+## Job commands
+
+| Task | Command |
+| --- | --- |
+| Submit a batch script | `sbatch jobscript` |
+| List your jobs | `squeue -u "$USER"` |
+| Inspect a job | `scontrol show job JOB_ID` |
+| Review partitions and nodes | `sinfo` |
+| Review account associations | `sacctmgr show assoc user="$USER"` |
+
+For usage reporting and accounting commands, consult the current reference.
+
+[SDSC Slurm command and usage reference](https://www.sdsc.edu/systems/tscc/user_guide.html#narrow-wysiwyg-8)
