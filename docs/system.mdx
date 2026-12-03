@@ -1,16 +1,44 @@
 ---
-title: System and available nodes
+title: "System and available nodes"
 slug: /system
 ---
 
-## Cluster overview
+import Link from "@docusaurus/Link";
 
-TSCC provides CPU and GPU compute resources through its Condo and Hotel programs. Slurm allocates compute nodes for jobs. TSCC provides home storage, shared Lustre storage, and temporary storage on compute nodes.
+import tsccImage0 from "@site/static/img/tscc/TSCC_Hardware-Specs1.png";
 
-## Choose a node type
+<span id="narrow-wysiwyg-1" />
 
-Match your allocation, workload, memory needs, and GPU requirements to a supported node type. Consult the current node listings before writing a job script or planning a purchase.
+## Technical Summary
 
-- [TSCC Condo](./condo.mdx)
-- [TSCC Hotel](./hotel.mdx)
-- [SDSC TSCC hardware specifications](https://www.sdsc.edu/systems/tscc/user_guide.html#narrow-wysiwyg-2)
+<p>The Triton Shared Computing Cluster (TSCC) is UC San Diego’s campus research High-Performance Computing (HPC) system. It is foremost a "condo cluster" (researcher-purchased computing hardware) that provides access, colocation, and management of a significant shared computing resource; while also serving as a "hotel" service for temporary or bursty HPC requirements. Please see <Link to={"/condo/"}>TSCC Condo</Link> page and <Link to={"/hotel/"}>TSCC Hotel</Link> page for more information.</p>
+
+<span id="narrow-wysiwyg-2" />
+
+## System Information
+
+### Hardware Specifications
+
+<p><img src={tsccImage0} alt={"Diagram of the TSCC login nodes, Condo and Hotel clusters, network switches, and shared storage. The hardware section describes the topology."} /></p>
+
+<p>Figure 1: Hardware architecture of TSCC</p>
+
+<p>Figure 1 illustrates the conceptual hardware architecture of TSCC system. At its core, this system comprises of several condo servers ("Condo Cluster") and hotel servers ("Hotel Cluster") with servers connected through 25G switches. The cluster is managed by the SLURM scheduler, which orchestrates job distribution and execution. The system also features a Lustre Parallel File system with a capacity of 2PB and a home file system holding 500TB. The TSCC cluster has RDMA over Converged Ethernet (RoCE) for networking across the servers. The architecture is further complemented by dedicated login servers that serve as access points for users. All these components are integrated into the core switch fabric, ensuring smooth data flow and connectivity to both the campus network and the broader Internet.  </p>
+
+<p><span>The servers in the condo and hotel clusters comprise of general computing servers with CPUs, and GPU servers with GPUs. The TSCC group will periodically update the hardware choices for general computing and GPU condo server purchases, to keep abreast of technological and cost advances. Please see the <Link to={"/condo/"}>TSCC Condo</Link> page and <Link to={"/hotel/"}>TSCC Hotel</Link> page for specifications of the node types.    </span></p>
+
+## Available Nodes at TSCC
+
+<p>Below there is a summary of the nodes available currently at TSCC, for the Condo and Hotel programs.</p>
+
+<div className="table-scroll" role="region" aria-label={"Available Nodes at TSCC"} tabIndex={0}><table><caption>Available Nodes at TSCC</caption><tbody><tr><th scope={"col"}> </th><th colSpan={2} scope={"colgroup"}> <p><strong>Condo</strong></p> </th><th scope={"col"}> <p><strong>Hotel</strong></p> </th></tr><tr><td> <p>CPU node[2]</p> </td><td> <p>Gold[1]</p> <p>Intel Xeon Gold 36-core</p> <p>256GB</p> </td><td> <p>Platinum[1]</p> <p>Intel Xeon Platinum 64-core</p> <p>1 TB</p> </td><td> <p>Intel Xeon Gold 28-core , 196 GB</p> </td></tr></tbody></table></div>
+
+<p>[1] CPU and GPU nodes are <Link to={"/condo/"}>available for purchase</Link>.</p>
+
+<p>[2] Legacy nodes exist. Not all nodes are the same as listed above. </p>
+
+<p>[3] Sixteen V100 nodes are the latest addition to the Hotel program.</p>
+
+<hr />
+
+[Source on the SDSC website](https://www.sdsc.edu/systems/tscc/user_guide.html)

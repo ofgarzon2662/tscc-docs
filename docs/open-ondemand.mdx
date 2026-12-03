@@ -1,15 +1,34 @@
 ---
-title: Open OnDemand
+title: "Open OnDemand"
 slug: /open-ondemand
 ---
 
-## Portal access
+<span id="narrow-wysiwyg-9" />
 
-Open OnDemand is a browser interface for files, terminal sessions, Slurm jobs, and applications such as Jupyter. The SDSC guide lists the portal as open to invited testers. Check the official guide for current availability and account requirements.
+## Open OnDemand on TSCC
 
-## Jupyter sessions
+<p><span><strong>Limited Test Availability:</strong> TSCC Open OnDemand is currently in a testing phase and is not yet generally available to all TSCC users. Access is currently limited to invited test users while we evaluate and resolve authentication and other service issues. General availability will be announced after testing is complete. If you are participating in the test and experience problems accessing the portal, please contact <a href={"mailto:tscc-support@ucsd.edu"}>tscc-support@ucsd.edu</a>.</span></p>
 
-The portal launches Jupyter on a compute node through Slurm. Choose an authorized allocation and partition and request the resources your notebook needs.
+<p>Open OnDemand (OOD) is a browser-based interface for accessing TSCC. It allows users to manage files, open a terminal, monitor Slurm jobs, and run interactive applications such as Jupyter without installing additional software on their computer.</p>
 
-- [SDSC Open OnDemand instructions](https://www.sdsc.edu/systems/tscc/user_guide.html#narrow-wysiwyg-9)
-- [TSCC Open OnDemand portal (sign-in required)](https://portal-tscc.sdsc.edu)
+<p>The TSCC Open OnDemand portal is available at: <a href={"https://portal-tscc.sdsc.edu/"}> https://portal-tscc.sdsc.edu </a></p>
+
+### Logging in to the TSCC Portal
+
+<p>You must have an active TSCC account before using the portal.</p>
+
+<ol><li>Open <a href={"https://portal-tscc.sdsc.edu/"}> https://portal-tscc.sdsc.edu </a> in a web browser.</li><li>When prompted to select an identity provider, choose <strong>UCSD Active Directory (UCSD AD)</strong>.</li><li>Sign in using the UCSD AD identity associated with your TSCC account.</li><li>Approve the <strong>Duo two-factor authentication (2FA)</strong> request.</li><li>After authentication, you will be redirected to the TSCC Portal dashboard.</li></ol>
+
+<p><strong>Important:</strong> If Globus automatically selects a different identity, log out of Globus and try again using UCSD AD. If the portal reports that you do not have a TSCC account, contact <a href={"mailto:tscc-support@ucsd.edu"}>tscc-support@ucsd.edu</a>.</p>
+
+### Running Jupyter on TSCC
+
+<p>Jupyter runs on a TSCC compute node as a Slurm job. The requested resources are charged to the selected TSCC allocation.</p>
+
+<ol><li>From the portal navigation bar, select <strong>Interactive Apps &gt; Jupyter</strong>.</li><li>Enter your Slurm <strong>account</strong> and an authorized <strong>partition</strong>.</li><li>Select the requested time limit, CPU cores, memory, and, if needed, GPUs.</li><li>Optionally specify environment modules, a Conda environment, a Conda YAML file, or a Singularity image. Leave these fields blank when they are not needed.</li><li>Select the working directory and choose either <strong>JupyterLab</strong> or <strong>Notebook</strong>.</li><li>Click <strong>Submit</strong>. The job may remain queued while TSCC waits for the requested resources to become available.</li><li>After Jupyter starts, open the link displayed under <strong>Recent Jupyter Sessions</strong>.</li></ol>
+
+<p>Closing the browser tab does not necessarily stop the Slurm job. The job ends when its requested time limit is reached. To stop it earlier, open a TSCC terminal and run:</p>
+
+<pre><code>{"squeue -u $USER\nscancel <job-id>"}</code></pre>
+
+[Source on the SDSC website](https://www.sdsc.edu/systems/tscc/user_guide.html)

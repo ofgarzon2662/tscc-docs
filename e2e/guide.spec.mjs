@@ -15,10 +15,13 @@ async function expectAccessible(page, testInfo) {
 
 for (const route of routes) {
   test(`accessible documentation at ${route}`, async ({page}, testInfo) => {
+    const renderErrors = [];
+    page.on("pageerror", error => renderErrors.push(error.message));
     const response = await page.goto(route.slice(1) || ".");
     expect(response?.ok()).toBeTruthy();
     await expect(page.getByRole("main").getByRole("heading", {level: 1})).toBeVisible();
     await expectAccessible(page, testInfo);
+    expect(renderErrors).toEqual([]);
   });
 }
 
@@ -61,9 +64,27 @@ test("local search opens results and navigates to the matching document", async 
 
 test("narrow view stays readable and a section link opens directly", async ({page}, testInfo) => {
   await page.setViewportSize({width: 320, height: 720});
-  await page.goto("storage/#choose-a-storage-location");
-  await expect(page.locator("#choose-a-storage-location")).toBeVisible();
+  await page.goto("storage/#narrow-wysiwyg-4");
+  await expect(page.locator("#narrow-wysiwyg-4")).toBeAttached();
   const fits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   expect(fits).toBe(true);
   await expectAccessible(page, testInfo);
+});
+
+test("migrated images, official marks, and formatted Slurm scripts render", async ({page}) => {
+  for (const [route, contentImages] of [["system/", 1], ["access/", 3], ["jobs/allocations/", 1], ["account/", 4]]) {
+    await page.goto(route);
+    const assets = page.locator("header.tscc-masthead img, main img");
+    await expect(assets).toHaveCount(2 + contentImages);
+    await expect.poll(() => assets.evaluateAll(images =>
+      images.every(image => image.complete && image.naturalWidth > 0 && image.alt.trim()),
+    )).toBe(true);
+  }
+  await page.setViewportSize({width: 320, height: 720});
+  await page.goto("jobs/submit/");
+  const example = page.locator("main .code-example pre").filter({hasText: "#SBATCH --partition=hotel"}).first();
+  await expect(example).toBeVisible();
+  expect((await example.textContent()).split("\n").length).toBeGreaterThan(5);
+  await expect(page.locator("main table th[scope]").first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

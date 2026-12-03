@@ -1,0 +1,216 @@
+{
+  "retrieved_at": "2026-12-03T19:48:13.664Z",
+  "sources": {
+    "guide": {
+      "url": "https://www.sdsc.edu/systems/tscc/user_guide.html",
+      "sha256": "8c5aac7b0a6f4e75afd5ecd4c40e83f1ba7d01c8a68e230c2665f219718c0c72"
+    },
+    "condo": {
+      "url": "https://www.sdsc.edu/systems/tscc/condo_details.html",
+      "sha256": "991a407558073eeaf97502d4e34638b1fb5853d1bbe7c19876ad7d0e9f3f848f"
+    },
+    "hotel": {
+      "url": "https://www.sdsc.edu/systems/tscc/hotel_details.html",
+      "sha256": "5ed66d2267b8647f931ade9994d56041730823f543d78eacc250cf6858fa2f2b"
+    },
+    "nist": {
+      "url": "https://www.sdsc.edu/systems/tscc/nist.html",
+      "sha256": "82f8daebeec7ea1109d69ea45a7a77664469b3fb8ad34bc12f2534852eb59521"
+    }
+  },
+  "guide_fragments": {
+    "narrow-wysiwyg-1": "/system/#narrow-wysiwyg-1",
+    "narrow-wysiwyg-2": "/system/#narrow-wysiwyg-2",
+    "narrow-wysiwyg-3": "/access/#narrow-wysiwyg-3",
+    "narrow-wysiwyg-4": "/storage/#narrow-wysiwyg-4",
+    "narrow-wysiwyg-5": "/software/#narrow-wysiwyg-5",
+    "narrow-wysiwyg-6": "/jobs/allocations/#narrow-wysiwyg-6",
+    "narrow-wysiwyg-7": "/account/#narrow-wysiwyg-7",
+    "narrow-wysiwyg-8": "/jobs/slurm/#narrow-wysiwyg-8",
+    "narrow-wysiwyg-9": "/open-ondemand/#narrow-wysiwyg-9",
+    "narrow-wysiwyg-10": "/citations/#narrow-wysiwyg-10"
+  },
+  "pages": {
+    "system": {
+      "slug": "/system",
+      "tables": 1,
+      "layoutTables": 0,
+      "codeExamples": 0,
+      "images": [
+        "TSCC_Hardware-Specs1.png"
+      ],
+      "links": [
+        "/condo/",
+        "/hotel/"
+      ]
+    },
+    "access": {
+      "slug": "/access",
+      "tables": 0,
+      "layoutTables": 1,
+      "codeExamples": 1,
+      "images": [
+        "TSCC_Putty1.png",
+        "TSCC_Putty2.png",
+        "TSCC_Putty3.png"
+      ],
+      "links": [
+        "https://www.sdsc.edu/_files/docs/TSCC-Acceptable-Use-Policy.pdf",
+        "https://www.sdsc.edu/_files/docs/SDSC_TSCC_NIST_AUP.pdf",
+        "mailto:tscc-support@ucsd.edu",
+        "/condo/"
+      ]
+    },
+    "storage": {
+      "slug": "/storage",
+      "tables": 0,
+      "layoutTables": 0,
+      "codeExamples": 0,
+      "images": [],
+      "links": [
+        "mailto:tscc-support@ucsd.edu"
+      ]
+    },
+    "software": {
+      "slug": "/software",
+      "tables": 4,
+      "layoutTables": 1,
+      "codeExamples": 0,
+      "images": [],
+      "links": [
+        "https://apptainer.org/documentation/#home",
+        "mailto:tscc-support@ucsd.edu",
+        "https://envmodules.io/",
+        "https://www.intel.com/content/www/us/en/developer/tools/oneapi/onemkl-link-line-advisor.html"
+      ]
+    },
+    "allocations": {
+      "slug": "/jobs/allocations",
+      "tables": 3,
+      "layoutTables": 0,
+      "codeExamples": 0,
+      "images": [
+        "TSCC_Partition.png"
+      ],
+      "links": []
+    },
+    "submit-jobs": {
+      "slug": "/jobs/submit",
+      "tables": 7,
+      "layoutTables": 5,
+      "codeExamples": 5,
+      "images": [],
+      "links": []
+    },
+    "account": {
+      "slug": "/account",
+      "tables": 0,
+      "layoutTables": 1,
+      "codeExamples": 1,
+      "images": [
+        "TSCC_CLIENT_12.png",
+        "tscc_client_21.png",
+        "tscc_client_32.png",
+        "tscc_client_4.png"
+      ],
+      "links": []
+    },
+    "slurm": {
+      "slug": "/jobs/slurm",
+      "tables": 1,
+      "layoutTables": 0,
+      "codeExamples": 0,
+      "images": [],
+      "links": []
+    },
+    "open-ondemand": {
+      "slug": "/open-ondemand",
+      "tables": 0,
+      "layoutTables": 0,
+      "codeExamples": 1,
+      "images": [],
+      "links": [
+        "mailto:tscc-support@ucsd.edu",
+        "https://portal-tscc.sdsc.edu/"
+      ]
+    },
+    "citations": {
+      "slug": "/citations",
+      "tables": 0,
+      "layoutTables": 0,
+      "codeExamples": 0,
+      "images": [],
+      "links": [
+        "https://doi.org/10.57873/T34W2R",
+        "https://www.sdsc.edu/systems/tscc/publications.html"
+      ]
+    },
+    "condo": {
+      "slug": "/condo",
+      "tables": 3,
+      "layoutTables": 0,
+      "codeExamples": 0,
+      "images": [],
+      "links": [
+        "https://blink.ucsd.edu/technology/cloud/indirect-cost-exemption.html",
+        "https://blink.ucsd.edu/research/sra/preparing-proposals/budgets/indirect.html#Modified-Total-Direct-Costs-(MT",
+        "/",
+        "mailto:tscc-support@ucsd.edu"
+      ]
+    },
+    "hotel": {
+      "slug": "/hotel",
+      "tables": 1,
+      "layoutTables": 0,
+      "codeExamples": 0,
+      "images": [],
+      "links": [
+        "https://blink.ucsd.edu/technology/cloud/indirect-cost-exemption.html",
+        "https://blink.ucsd.edu/research/sra/preparing-proposals/budgets/indirect.html#Modified-Total-Direct-Costs-(MT",
+        "mailto:tscc-support@ucsd.edu",
+        "/condo/"
+      ]
+    },
+    "nist-800-171": {
+      "slug": "/nist-800-171",
+      "tables": 1,
+      "layoutTables": 0,
+      "codeExamples": 0,
+      "images": [],
+      "links": [
+        "mailto:tscc-support@ucsd.edu",
+        "https://blink.ucsd.edu/technology/cloud/indirect-cost-exemption.html",
+        "https://blink.ucsd.edu/research/sra/preparing-proposals/budgets/indirect.html#Modified-Total-Direct-Costs-(MT"
+      ]
+    }
+  },
+  "images": {
+    "TSCC_Hardware-Specs1.png": {
+      "sha256": "39fca555fb8660a8eb97bfe4c79c3f3b39fae0efcf0c9faacd93906f4f9886d3"
+    },
+    "TSCC_Putty1.png": {
+      "sha256": "0b4adca83cbb464d5c5bb8bd6dead3e5f69ed0f1b75f385153fa57513e4e8406"
+    },
+    "TSCC_Putty2.png": {
+      "sha256": "bca5137d4b887d8205f3a7a8656e22bb50a77827883663500fda3984d3b778d7"
+    },
+    "TSCC_Putty3.png": {
+      "sha256": "ae45cb3176357d8c6ab2360331099ed93fa6997a44a0ae4d874d583af98ef510"
+    },
+    "TSCC_Partition.png": {
+      "sha256": "dc383a2b264598191b558bf38a1787426cc6f2457e0a7e88d8f4815129fa7a95"
+    },
+    "TSCC_CLIENT_12.png": {
+      "sha256": "19c74652e2f7eb7dd9320440d475563e121d8e51eac35dce2c2468de6423dd20"
+    },
+    "tscc_client_21.png": {
+      "sha256": "0a512f61a86569b5058854d551f6d264c89b0ac258b9cb286247c6d81dbe211a"
+    },
+    "tscc_client_32.png": {
+      "sha256": "99e084cee0b35b2b18c63855c9a47113abbdb8d8f7c4c1f8fa32d02bbc461e46"
+    },
+    "tscc_client_4.png": {
+      "sha256": "f5e86ce39492794d93752e6dcdc67b5fac15b3bdad01f633e371afa0c21daa80"
+    }
+  }
+}

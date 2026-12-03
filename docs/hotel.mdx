@@ -1,15 +1,46 @@
 ---
-title: TSCC Hotel
+title: "TSCC Hotel"
 slug: /hotel
 ---
 
-## Purchase compute time
+import Link from "@docusaurus/Link";
 
-The Hotel program lets researchers purchase compute time through a pay-as-you-go allocation. It suits short projects and workloads with variable demand.
+<span id="narrow-wysiwyg-1" />
 
-## Check rates and get started
+## TSCC Hotel Computing Program
 
-The program page lists current pricing, available resources, purchase steps, and indirect-cost information. Check the rates that apply to your institution before requesting an allocation.
+<p>Hotel computing provides flexibility to purchase time on compute resources without the necessity to buy a node. This pay–as–you–go model is convenient for researchers with temporary or bursty compute needs. The hotel cluster includes both CPU and GPU servers. The CPU servers feature a combination of Intel Cascade and Skylake nodes, while the GPU servers comprise a variety of GPUs, including multiple V100s, one A100, and one P100.</p>
 
-- [SDSC TSCC Hotel rates and onboarding](https://www.sdsc.edu/systems/tscc/hotel_details.html)
-- [Allocations and job charging](./allocations.mdx)
+<span id="narrow-wysiwyg-2" />
+
+<hr />
+
+### Compute Resources Available for Purchase
+
+<p>The units in the table below are in core hours. Though CPU/GPU hotel rates are the same, GPUs have a higher charge factor to reflect the higher performance compared to CPU. For UCSD affiliates, the minimum hotel purchase is $352 (10,000 SUs in hours). For other UC affiliates, the minimum hotel purchase is $563 (10,000 SUs in hours).</p>
+
+<span id="narrow-wysiwyg-3" />
+
+<div className="table-scroll" role="region" aria-label={"TSCC Hotel table 1"} tabIndex={0}><table><thead><tr><th scope={"col"}>Service</th><th scope={"col"}>Unit</th><th scope={"col"}>UC Rate</th><th scope={"col"}>Non-UC Rate</th></tr></thead><tbody><tr><td>TSCC Cycle</td><td>SU</td><td>$0.0352</td><td>0.0563</td></tr></tbody><tfoot><tr><td colSpan={5}><span>Recharge rates are subject to change with approval from the UC San Diego Recharge Rate Committee. Exempt from UC San Diego IDC.</span></td></tr></tfoot></table></div>
+
+## Indirect Costs (IDC) for UC San Diego Users
+
+<p>Costs associated with Cloud Computing Services (research storage, managed services and cloud services) provided by SDSC are <strong><a href={"https://blink.ucsd.edu/technology/cloud/indirect-cost-exemption.html"}>exempt from the application of IDC</a></strong> when acquired to support extramurally funded research. This includes:</p>
+
+<ul><li>Backup Storage (CommVault)</li><li>Cloud Storage and Compute</li><li>Project Storage (NFS)</li><li>Triton Shared Computing Cluster (TSCC)</li><li>Universal Scale Storage (Qumulo)</li><li>Virtualization Hosting (VMWare)</li></ul>
+
+When developing budgets for new research proposals, include these costs in the exclusions for
+
+<strong><a href={"https://blink.ucsd.edu/research/sra/preparing-proposals/budgets/indirect.html#Modified-Total-Direct-Costs-(MT"}>modified total direct costs (MTDC)</a></strong>
+
+.
+
+## Join the Hotel Program
+
+<p>Please email <a href={"mailto:tscc-support@ucsd.edu"}>TSCC User Support</a> and provide your:</p>
+
+<ul><li>Name</li><li>Contact information</li><li>Academic institution or industry</li><li>Department</li><li>Affiliation (faculty, post-doc, grad student, etc.)</li><li>Brief description of your research and any software applications you plan to use</li><li>Number of compute hours (SUs) (minimum is 10,000)</li><li>Chart string for recharge</li></ul>
+
+<p>Looking to purchase a node? See <Link to={"/condo/"}>Condo Program Details</Link>.</p>
+
+[Source on the SDSC website](https://www.sdsc.edu/systems/tscc/hotel_details.html)

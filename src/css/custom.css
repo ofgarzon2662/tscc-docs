@@ -10,11 +10,38 @@
   --ifm-color-primary-light: #006da6;
   --ifm-color-primary-lighter: #0071ad;
   --ifm-color-primary-lightest: #0077b5;
-  --ifm-font-family-base: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --ifm-font-family-base: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --ifm-font-color-base: var(--tscc-navy);
   --ifm-navbar-padding-horizontal: clamp(1rem, 4vw, 3rem);
   --ifm-navbar-shadow: 0 1px 0 #dce4ec;
   --ifm-menu-color-background-active: var(--tscc-sand);
+}
+
+.tscc-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem 2.5rem;
+  padding: 1rem var(--ifm-navbar-padding-horizontal);
+  background: #fff;
+}
+
+.tscc-masthead img {
+  display: block;
+  width: min(100%, var(--brand-width, 220px));
+  height: auto;
+}
+
+.tscc-masthead a:last-child {
+  --brand-width: 208px;
+}
+
+@media (max-width: 540px) {
+  .tscc-masthead {
+    justify-content: flex-start;
+    gap: .625rem 1rem;
+  }
 }
 
 .navbar {
@@ -93,6 +120,7 @@
 .markdown .table-scroll {
   max-width: 100%;
   overflow-x: auto;
+  margin-block-end: 1.5rem;
 }
 
 .markdown .table-scroll table {
@@ -101,15 +129,12 @@
   margin: 0;
 }
 
-.markdown .table-scroll {
-  margin-block-end: 1.5rem;
-}
-
 .markdown th {
   background: var(--tscc-sand);
 }
 
-.markdown caption {
+.markdown caption,
+.markdown .table-caption {
   text-align: left;
   font-weight: 700;
   padding: .4rem 0;
@@ -122,6 +147,21 @@
 .markdown figcaption {
   margin-top: .4rem;
   font-size: .9375rem;
+}
+
+.markdown .code-example figcaption {
+  margin: 0 0 .45rem;
+  font-weight: 700;
+}
+
+.theme-doc-markdown {
+  overflow-wrap: anywhere;
+}
+
+.markdown pre {
+  max-width: 100%;
+  overflow: auto;
+  overflow-wrap: normal;
 }
 
 .markdown pre,

@@ -1,11 +1,134 @@
 ---
-title: Account and usage
+title: "Account and usage"
 slug: /account
 ---
 
-## Review account information
+import tsccImage0 from "@site/static/img/tscc/TSCC_CLIENT_12.png";
 
-Use SDSC’s `tscc_client` and Slurm reporting tools to check account associations, usage, and allocation balances. Pick an appropriate reporting period before comparing balances across programs.
+import tsccImage1 from "@site/static/img/tscc/tscc_client_21.png";
 
-- [SDSC account management and reporting examples](https://www.sdsc.edu/systems/tscc/user_guide.html#narrow-wysiwyg-7)
-- [Allocations and job charging](./allocations.mdx)
+import tsccImage2 from "@site/static/img/tscc/tscc_client_32.png";
+
+import tsccImage3 from "@site/static/img/tscc/tscc_client_4.png";
+
+<span id="narrow-wysiwyg-7" />
+
+## Managing User Account
+
+<p>On TSCC we have set up a client that provides important details regarding project availability and usage. The client script is located at:</p>
+
+<p><code>{"/cm/shared/apps/sdsc/1.0/bin/tscc_client.sh"}</code></p>
+
+<p>The script requires the `sdsc` module, which is loaded by default. However, you can simply run:</p>
+
+<p><code>{"$ module load sdsc"}</code></p>
+
+<p><code>{"$ which tscc_client"}</code></p>
+
+<p><code>{"/cm/shared/apps/sdsc/1.0/bin/tscc_client"}</code></p>
+
+<p>to ensure that the client is ready for use.</p>
+
+<p>To start understanding the usage of the client, simply run:</p>
+
+<p><code>{"$ tscc_client -h"}</code></p>
+
+<p><code>{"Activating Modules:\n1) slurm/tscc/23.02.7\n\nUsage: /cm/shared/apps/sdsc/1.0/bin/tscc_client [[-A account] [-u user|-a] [-i] [-s YYYY-mm-dd] [-e YYYY-mm-dd]"}</code></p>
+
+<p>Notice that you can either run `<code>{"tscc_client"}</code>` or `<code>{"tscc_client.sh"}</code>`.</p>
+
+<p>To get information about balance and usage of an specific allocation, you can run:</p>
+
+<p><code>{"$ tscc_client -A <account>"}</code><code>{""}</code></p>
+
+<p>The code above should retrieve something like:</p>
+
+<p><img src={tsccImage0} alt={"Example output of the TSCC account usage client."} /></p>
+
+<p>The 'Account/User' column shows all the users belonging to the Allocation. 'Usage' column shows how much SUs each user has used up until now. 'Allow' column shows how much SUs each user is allowed to use within the allocation. In the example above, each user is allowed to use the same amount except for `user_8` and `user_13`, given that there might be cases in which the allowed SUs per user can be different. 'User' column represents the total percentage used by user relative to their allowed usage ('Allow' column value). In this case, `user_13` has used 0.049% of the total 18005006 SUs available to him/her. 'Balance' represents the remainins SUs each user can still use. Given that `user_13` has used 8923 SUs of the total 18005006 SUs initially available to him/her, then `user_13` has still access to 18005006 SUs - 8923 SUs = <span id={"cwos"}>17996083</span> SU, which is exactly what is shown in the table for that user, in the Column 'Balance'.</p>
+
+<p>Let's assume the case in which a user A submits a simple Job like the one we saw previously in the Hotel partition example:</p>
+
+<strong>Example using Job Charge:</strong>
+
+<ul><li>16 cores</li><li>32GB of requested memory</li><li>1 A100 GPU</li><li>The user has requested a walltime of 120 minutes (or 2 hours), or 7200 seconds.</li></ul>
+
+<p>From the example above, we know the Job will consume 6,240 SUs only if it uses the whole time of the walltime. When user A submits this job, and while the job is in Pending or Running state, the scheduler will reduce the total amount of 6,240 SUs from the total balance of the allocation, meaning that if the allocation initially had access to 10,000 SUs before user A submitted the job, right after the submission the allocation will only have an allowed balance of 10,000 SUs - 6,240 SUs = 3,760 SUs.</p>
+
+<p>Let's say that user B from same allocation of user A wants to submit another job. If user B requests more resources that currently available, in this case 3,760 SUs, the job will automatically fail with an error like: `Unable to allocate resources: Invalid qos specification`. That is because at the moment of the submission of user B's job, there weren't enough resources available in the allocation.</p>
+
+<p>However, rememer that the walltime requested by  a user when submitting a job doesn't necesarily force that the job uses the whole time to reach completion. It might be the case that user A's job only ran for 1h out of the 2h requested. That means that when the job finishes either because it fails or because it ends gracefully, the amount of used SUs by user A during that 1h is 3,120 SUs. That means that right after the job is done running, the allocation will have 10,000 SUs - 3,120 SUs = 6,880 SUs available for the rest of the users.</p>
+
+<p>This simple example illustrates the usefulness of the client when users are trying to best use their available resources inside the same allocation, and give more insight about why some jobs are kept pending or fail.</p>
+
+<p>The client also shows information by user:</p>
+
+<p><code>{"$ tscc_client -u user1"}</code></p>
+
+<p><img src={tsccImage1} alt={"Example TSCC client report showing account allocation and usage."} /><br /></p>
+
+When using the `-a` flag, the client will list all the users in the allocation you're currently part of. It is also possible to request by time range like this:
+
+<code>{"$ tscc_client -a -s 2024-01-01 -e 2024-06-30"}</code>
+
+<code>{""}</code>
+
+<img src={tsccImage2} alt={"Example TSCC client report for a selected reporting period."} />
+
+Please note that the default start date used for reporting is now set to
+
+<strong> September 23, 2024, </strong>
+
+which is the latests reset date for CONDO allocations. While this is ideal and appropriate for
+
+<strong>CONDO</strong>
+
+allocations' users,
+
+<strong>HOTEL</strong>
+
+allocations' users may prefer to track their historical usage starting from a different, arbitrary date. Users who wish to do this can utilize the
+
+<code>{"-s YYYY-MM-DD"}</code>
+
+option with
+
+<code>{"tscc_client.sh"}</code>
+
+to include dates prior to the reset in their reporting output.
+
+Both start and end date are required only if user wishes to completely bound the time period of the report. If start is not specified then the default (2024-09-23T00:00:00) is used. If end is not specified then end of the most recent full hour is used. For more information on meaning of start and end see
+
+<code>{"$ tscc_client -h"}</code>
+
+and/or
+
+<code>{"$ man sreport"}</code>
+
+.
+
+<br />
+
+### Find account(s) by description substring match
+
+<span id={"tscc_client_2"}></span>
+
+<p>Let's say you want to filter results by partial substrings of account names. You can get useful information by running:</p>
+
+<p><code>{"$ tscc_client -d account_1"}</code></p>
+
+<img src={tsccImage3} alt={"Example TSCC client account report filtered by part of an account description."} />
+
+### Important Note:
+
+<p><strong>Do not</strong> try to run for loops or include the client into a script that could result in multiple database invokations, such as:</p>
+
+<figure className="code-example"><figcaption>multiple database invokations</figcaption><pre tabIndex={0}><code>{"#!/bin/bash\n\n# Assuming user_ids.txt contains one user ID per line\n# And you want to grep \"Running Jobs\" from the tscc_client command output\n\nwhile read -r user_id; do\n  echo \"Checking jobs for user: $user_id\"\n  tscc_client some_command some_flags --user \"$user_id\" | grep \"Running Jobs\"\ndone < user_ids.txt"}</code></pre></figure>
+
+<p>Doing this might bog down the system.</p>
+
+<p>Users who try to run these kind of scripts or commands will have their account locked.</p>
+
+<hr />
+
+[Source on the SDSC website](https://www.sdsc.edu/systems/tscc/user_guide.html)
