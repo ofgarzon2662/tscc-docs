@@ -20,6 +20,11 @@ for (const route of routes) {
 }
 if (builtRoutes.size) throw new Error(`Add new public routes to the test inventory: ${[...builtRoutes].join(", ")}`);
 
+const searchIndexes = (await readdir("build")).filter(name => /^search-index-[a-f0-9]+\.json$/.test(name));
+if (searchIndexes.length !== 1) throw new Error("Expected one filename-hashed local search index.");
+const searchIndex = await readFile(join("build", searchIndexes[0]), "utf8");
+if (!searchIndex.includes("/open-ondemand/")) throw new Error("The public guide is missing from the search index.");
+
 const sitemap = await readFile("build/sitemap.xml", "utf8");
 const project = (process.env.GITHUB_REPOSITORY ?? "ofgarzon2662/tscc-docs").split("/")[1];
 for (const route of routes) {

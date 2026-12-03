@@ -27,7 +27,8 @@ export default {
       docsRouteBasePath: "/",
       indexBlog: false,
       indexPages: false,
-      hashed: true,
+      // Hash the filename so static servers serve the JSON as an asset.
+      hashed: "filename",
       language: ["en"],
       highlightSearchTermsOnTargetPage: true,
     }],
