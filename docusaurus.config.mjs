@@ -15,8 +15,9 @@ export default {
     ["classic", {
       docs: {
         routeBasePath: "/",
-        sidebarPath: "./sidebars.mjs",
-        editUrl: `https://github.com/${owner}/${repository}/edit/main/`,
+        path: ".guide-build",
+        sidebarPath: false,
+        breadcrumbs: false,
       },
       blog: false,
       theme: {customCss: "./src/css/custom.css"},
@@ -25,6 +26,7 @@ export default {
   themes: [
     ["@easyops-cn/docusaurus-search-local", {
       docsRouteBasePath: "/",
+      docsDir: ".guide-build",
       indexBlog: false,
       indexPages: false,
       // Hash the filename so static servers serve the JSON as an asset.
@@ -34,14 +36,13 @@ export default {
     }],
   ],
   themeConfig: {
-    colorMode: {defaultMode: "light", disableSwitch: true, respectPrefersColorScheme: false},
+    colorMode: {defaultMode: "light", disableSwitch: false, respectPrefersColorScheme: false},
     navbar: {
       title: "TSCC",
       items: [
-        {type: "doc", docId: "index", label: "User Guide", position: "left"},
-        {type: "doc", docId: "condo", label: "TSCC Condo", position: "left"},
-        {type: "doc", docId: "hotel", label: "TSCC Hotel", position: "left"},
-        {type: "doc", docId: "nist-800-171", label: "TSCC NIST 800-171", position: "left"},
+        {href: "/#condo", prependBaseUrlToHref: true, label: "TSCC Condo", position: "left"},
+        {href: "/#hotel", prependBaseUrlToHref: true, label: "TSCC Hotel", position: "left"},
+        {href: "/#nist-800-171", prependBaseUrlToHref: true, label: "TSCC NIST 800-171", position: "left"},
       ],
     },
     footer: {

@@ -3,8 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "prestart": "node scripts/assemble-guide.mjs",
     "start": "docusaurus start",
-    "build": "docusaurus build && node scripts/check-build.mjs",
+    "prebuild": "node scripts/assemble-guide.mjs",
+    "build": "docusaurus build && node scripts/write-guide-redirects.mjs && node scripts/check-build.mjs",
     "serve": "docusaurus serve",
     "import": "node scripts/import.mjs",
     "test": "node --test",
