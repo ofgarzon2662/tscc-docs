@@ -89,6 +89,9 @@ test("migrated images, official marks, and formatted Slurm scripts render", asyn
   const assets = page.locator("header.tscc-masthead img, main img");
   await expect(assets).toHaveCount(11);
   await expect(page.locator('main img[loading="lazy"][width][height]')).toHaveCount(9);
+  const diagram = page.getByRole("link", {name: "View full-size diagram of the TSCC hardware"});
+  await expect(diagram).toHaveAttribute("href", /\/img\/tscc\/tscc-hardware-topology\.svg$/);
+  await expect(diagram.getByRole("img")).toHaveAttribute("src", /\/img\/tscc\/tscc-hardware-topology\.svg$/);
   for (const image of await assets.all()) {
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate(el =>

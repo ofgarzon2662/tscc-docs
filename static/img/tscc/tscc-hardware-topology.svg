@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="730" viewBox="0 0 900 730" role="img" aria-labelledby="title description">
+  <title id="title">TSCC hardware architecture</title>
+  <desc id="description">Users reach TSCC through login nodes. Slurm schedules the Condo cluster, with Platinum and Gold example partitions, and the Hotel cluster. Each cluster has a 25G switch. The 100G switch links them and shared storage to the SDSC data center core and onward to the campus network and Internet2/CENIC. Shared storage includes a 2 PB Lustre parallel file system and a 500 TB home file system.</desc>
+  <defs>
+    <marker id="access-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0 7 3.5 0 7Z" fill="#182b49"/>
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #182b49; }
+      .title { font-size: 34px; font-weight: 700; }
+      .node-label { font-size: 22px; font-weight: 700; }
+      .detail { font-size: 19px; }
+      .legend { font-size: 17px; }
+      .inverse { fill: #fff; }
+      .box { fill: #fff; stroke: #b6b1a9; stroke-width: 2; }
+      .group { fill: #f5f0e6; stroke: #b6b1a9; stroke-width: 2; }
+      .switch { fill: #dae8f0; stroke: #00629b; stroke-width: 2; }
+      .access { fill: none; stroke: #182b49; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+      .network { fill: none; stroke: #00629b; stroke-width: 3; stroke-dasharray: 8 5; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <rect width="900" height="730" rx="16" fill="#fff"/>
+  <path d="M36 36h42" stroke="#c69214" stroke-width="5" stroke-linecap="round"/>
+  <text class="title" x="36" y="78">TSCC hardware architecture</text>
+
+  <g class="network">
+    <path d="M338 425v51"/>
+    <path d="M524 412v26m236-26v26M524 488v15m236-15v15m-341 0h341"/>
+    <path d="M338 530v25m0 70v19H146v13m192-13h148v13"/>
+  </g>
+  <g fill="#00629b">
+    <circle cx="524" cy="503" r="4"/><circle cx="338" cy="644" r="4"/>
+  </g>
+  <g class="access">
+    <path d="M170 139h42" marker-end="url(#access-arrow)"/>
+    <path d="M400 139h54" marker-end="url(#access-arrow)"/>
+    <path d="M661 174v29H524v21" marker-end="url(#access-arrow)"/>
+    <path d="M661 203h99v21" marker-end="url(#access-arrow)"/>
+  </g>
+
+  <rect class="box" x="36" y="104" width="134" height="70" rx="10"/>
+  <g fill="none" stroke="#00629b" stroke-width="2.4" stroke-linecap="round">
+    <circle cx="62" cy="132" r="6"/><path d="M51 150c0-10 22-10 22 0"/>
+  </g>
+  <text class="node-label" x="84" y="147">Users</text>
+
+  <rect class="box" x="216" y="104" width="184" height="70" rx="10"/>
+  <g fill="none" stroke="#00629b" stroke-width="2.3">
+    <rect x="230" y="127" width="20" height="24" rx="2"/><path d="M230 135h20m-20 8h20"/>
+  </g>
+  <text class="node-label" x="259" y="147">Login nodes</text>
+
+  <rect x="458" y="104" width="406" height="70" rx="10" fill="#182b49"/>
+  <text class="node-label inverse" x="661" y="147" text-anchor="middle">Slurm scheduler</text>
+
+  <rect class="group" x="36" y="228" width="333" height="197" rx="12"/>
+  <text class="node-label" x="54" y="261">Shared storage</text>
+  <rect class="box" x="52" y="277" width="261" height="63" rx="8"/>
+  <text class="detail" x="67" y="303">Lustre parallel file system</text>
+  <text class="node-label" x="67" y="327">2 PB</text>
+  <rect class="box" x="52" y="344" width="261" height="63" rx="8"/>
+  <text class="detail" x="67" y="370">Home file system</text>
+  <text class="node-label" x="67" y="394">500 TB</text>
+  <path class="network" d="M313 309h25v116m-25-50h25"/>
+  <circle cx="338" cy="375" r="4" fill="#00629b"/>
+
+  <rect class="group" x="420" y="228" width="208" height="184" rx="12"/>
+  <text class="node-label" x="524" y="263" text-anchor="middle">Condo cluster</text>
+  <rect class="box" x="435" y="285" width="178" height="42" rx="7"/>
+  <text class="detail" x="524" y="313" text-anchor="middle">Platinum partition</text>
+  <rect class="box" x="435" y="339" width="178" height="42" rx="7"/>
+  <text class="detail" x="524" y="367" text-anchor="middle">Gold partition</text>
+
+  <rect class="group" x="656" y="228" width="208" height="184" rx="12"/>
+  <text class="node-label" x="760" y="263" text-anchor="middle">Hotel cluster</text>
+  <rect class="box" x="671" y="285" width="178" height="42" rx="7"/>
+  <text class="detail" x="760" y="313" text-anchor="middle">Hotel partition</text>
+
+  <rect class="switch" x="448" y="438" width="152" height="50" rx="8"/>
+  <text class="detail" x="524" y="470" text-anchor="middle">25G switch</text>
+  <rect class="switch" x="684" y="438" width="152" height="50" rx="8"/>
+  <text class="detail" x="760" y="470" text-anchor="middle">25G switch</text>
+  <rect class="switch" x="257" y="476" width="162" height="54" rx="8"/>
+  <text class="node-label" x="338" y="511" text-anchor="middle">100G switch</text>
+
+  <rect x="224" y="555" width="228" height="70" rx="10" fill="#182b49"/>
+  <text class="node-label inverse" x="338" y="584" text-anchor="middle">SDSC data center</text>
+  <text class="detail inverse" x="338" y="608" text-anchor="middle">core switch fabric</text>
+
+  <rect class="box" x="36" y="657" width="220" height="50" rx="9"/>
+  <text class="detail" x="146" y="690" text-anchor="middle">Campus network</text>
+  <rect class="box" x="376" y="657" width="220" height="50" rx="9"/>
+  <text class="detail" x="486" y="690" text-anchor="middle">Internet2 / CENIC</text>
+
+  <path class="access" d="M638 658h29" marker-end="url(#access-arrow)"/>
+  <text class="legend" x="680" y="664">Access and scheduling</text>
+  <path class="network" d="M638 689h29"/>
+  <text class="legend" x="680" y="695">Network connection</text>
+</svg>
