@@ -22,19 +22,23 @@ for (const {id, title, path} of guideSections) {
   const fragments = {};
   const namespace = `guide-${id}-`;
 
-  const content = source.replace(/^import .*;\s*$/gm, declaration => {
-    const asset = /^import (tsccImage\d+) from "(@site\/static\/img\/tscc\/[A-Za-z0-9_-]+\.png)";/.exec(declaration.trim());
+  for (const declaration of source.match(/^import .*;\s*$/gm) ?? []) {
+    const asset = /^import (tsccImage\d+) from "@site\/(static\/img\/tscc\/[A-Za-z0-9_-]+\.png)";/.exec(declaration.trim());
     if (asset) {
       const name = `asset${imports.length}`;
-      aliases.set(asset[1], name);
-      imports.push(`import ${name} from "${asset[2]}";`);
+      const png = await readFile(asset[2]);
+      const width = png.readUInt32BE(16);
+      const height = png.readUInt32BE(20);
+      aliases.set(asset[1], {name, width, height});
+      imports.push(`import ${name} from "@site/${asset[2]}";`);
     } else if (declaration.trim() !== 'import Link from "@docusaurus/Link";') {
       throw new Error(`Unexpected import in ${id}`);
     }
-    return "";
-  }).replace(/src=\{(tsccImage\d+)\}/g, (_, name) => {
-    if (!aliases.has(name)) throw new Error(`Image import is missing in ${id}: ${name}`);
-    return `src={${aliases.get(name)}}`;
+  }
+  const content = source.replace(/^import .*;\s*$/gm, "").replace(/src=\{(tsccImage\d+)\}/g, (_, alias) => {
+    const asset = aliases.get(alias);
+    if (!asset) throw new Error(`Image import is missing in ${id}: ${alias}`);
+    return `src={${asset.name}} width={${asset.width}} height={${asset.height}} loading="lazy" decoding="async"`;
   }).replace(/\bid=(?:"([A-Za-z0-9_-]+)"|\{"([A-Za-z0-9_-]+)"\})/g, (_, literal, expression) => {
     const old = literal ?? expression;
     const next = anchors.has(`${path}#${old}`) ? old : namespace + old;

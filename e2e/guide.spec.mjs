@@ -88,9 +88,13 @@ test("migrated images, official marks, and formatted Slurm scripts render", asyn
   await page.goto("./#submit-jobs");
   const assets = page.locator("header.tscc-masthead img, main img");
   await expect(assets).toHaveCount(11);
-  await expect.poll(() => assets.evaluateAll(images =>
-    images.every(image => image.complete && image.naturalWidth > 0 && image.alt.trim()),
-  )).toBe(true);
+  await expect(page.locator('main img[loading="lazy"][width][height]')).toHaveCount(9);
+  for (const image of await assets.all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate(el =>
+      el.complete && el.naturalWidth > 0 && !!el.alt.trim(),
+    )).toBe(true);
+  }
   await expect(page.locator("main [data-guide-section]")).toHaveCount(13);
   const example = page.locator('[data-guide-section="submit-jobs"] .code-example pre').filter({hasText: "#SBATCH --partition=hotel"}).first();
   await expect(example).toBeVisible();
