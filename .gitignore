@@ -1,6 +1,7 @@
 /node_modules/
 /.docusaurus/
 /build/
+/.guide-build/
 /.migration/
 /playwright-report/
 /test-results/

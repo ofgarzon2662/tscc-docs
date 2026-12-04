@@ -1,6 +1,6 @@
 # TSCC User Guide
 
-Docusaurus documentation for the Triton Shared Computing Cluster. The site migrates the SDSC user guide, TSCC Condo, TSCC Hotel, and the NIST 800-171 environment. The navigation and local search follow [SDSC Expanse Docs](https://github.com/sdsc/expanse-docs). The [source manifest](source-manifest.json) records the source URLs, original anchors, and asset hashes.
+Docusaurus documentation for the Triton Shared Computing Cluster. The SDSC user guide, TSCC Condo, TSCC Hotel, and the NIST 800-171 environment appear on one continuous page with local search and optional dark mode. The [source manifest](source-manifest.json) records source URLs, original anchors, and asset hashes.
 
 ## Run and test locally
 
@@ -17,6 +17,8 @@ npm audit --omit=dev --audit-level=high
 ```
 
 Use `npm start` for editing or `npm run serve` to serve a production build. Both can be opened at `http://localhost:3000/tscc-docs/` with their default port.
+
+The start and build commands assemble the guide from the introduction and source sections in `docs/`. Edit those source files and restart the dev server to regenerate the page. Production builds also create bookmark redirects from the previous topic paths to the matching section or subsection.
 
 ## Migrate the SDSC source
 
