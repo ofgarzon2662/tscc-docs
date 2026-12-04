@@ -18,6 +18,7 @@ for (const {id, title, path} of guideSections) {
   const source = raw.replace(/^---\n[\s\S]*?\n---\n/, "");
   if (source === raw) throw new Error(`Missing source front matter for ${id}`);
   const aliases = new Map();
+  let hardwareDiagramAlias;
   const slugger = createSlugger();
   const fragments = {};
   const namespace = `guide-${id}-`;
@@ -25,6 +26,11 @@ for (const {id, title, path} of guideSections) {
   for (const declaration of source.match(/^import .*;\s*$/gm) ?? []) {
     const asset = /^import (tsccImage\d+) from "@site\/(static\/img\/tscc\/[A-Za-z0-9_-]+\.png)";/.exec(declaration.trim());
     if (asset) {
+      if (asset[2] === "static/img/tscc/TSCC_Hardware-Specs1.png") {
+        hardwareDiagramAlias = asset[1];
+        imports.push('import HardwareDiagram from "@site/src/components/HardwareDiagram";');
+        continue;
+      }
       const name = `asset${imports.length}`;
       const png = await readFile(asset[2]);
       const width = png.readUInt32BE(16);
@@ -35,7 +41,11 @@ for (const {id, title, path} of guideSections) {
       throw new Error(`Unexpected import in ${id}`);
     }
   }
-  const content = source.replace(/^import .*;\s*$/gm, "").replace(/src=\{(tsccImage\d+)\}/g, (_, alias) => {
+  const content = source.replace(/^import .*;\s*$/gm, "")
+    .replace(/<img src=\{(tsccImage\d+)\}[^>]*\/>/g, (markup, alias) =>
+      alias === hardwareDiagramAlias ? "<HardwareDiagram />" : markup,
+    )
+    .replace(/src=\{(tsccImage\d+)\}/g, (_, alias) => {
     const asset = aliases.get(alias);
     if (!asset) throw new Error(`Image import is missing in ${id}: ${alias}`);
     return `src={${asset.name}} width={${asset.width}} height={${asset.height}} loading="lazy" decoding="async"`;

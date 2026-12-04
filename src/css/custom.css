@@ -165,6 +165,26 @@ html[data-theme="dark"] body {
   height: auto;
 }
 
+.markdown .hardware-diagram {
+  display: block;
+  border: 1px solid var(--guide-border);
+  border-radius: .5rem;
+  overflow: hidden;
+}
+
+.hardware-diagram img {
+  display: block;
+  width: 100%;
+  background: #fff;
+}
+
+.hardware-diagram span {
+  display: block;
+  padding: .65rem 1rem;
+  background: var(--guide-panel);
+  border-block-start: 1px solid var(--guide-border);
+}
+
 .markdown .table-scroll {
   max-width: 100%;
   overflow-x: auto;
